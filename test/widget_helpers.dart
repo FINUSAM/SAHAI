@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sahai/app/app.dart';
 import 'package:sahai/app/providers.dart';
+import 'package:sahai/data/settings.dart';
 import 'package:sahai/engine/node_type.dart';
 import 'package:sahai/shared/strings.dart';
 
@@ -36,8 +37,14 @@ Future<TestApp> pumpSahai(
   TestApp? app,
   double textScale = 1,
   String? tab,
+  bool onboarded = true,
 }) async {
   final testApp = app ?? TestApp();
+  // Most tests start on the Summary, even with no data; onboarding's own
+  // tests pass [onboarded] false to see the first run (PRD 8.1).
+  if (onboarded) {
+    await saveSettings(testApp.db, nowMillis: 0, onboardingDone: true);
+  }
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   // A typical phone: 411 x 914 logical pixels.
@@ -51,6 +58,9 @@ Future<TestApp> pumpSahai(
         databaseProvider.overrideWithValue(testApp.db),
         nodeActionsProvider.overrideWithValue(testApp.actions),
         remindersProvider.overrideWithValue(testApp.reminders),
+        appPlatformProvider.overrideWithValue(testApp.platform),
+        if (testApp.dataSizeBytes case final size?)
+          dataSizeProvider.overrideWith((ref) async => size),
       ],
       child: const SahaiApp(),
     ),
@@ -148,8 +158,27 @@ class SampleTree {
   }
 }
 
-/// Scrolls [finder] into view, then taps it.
+/// On a phone the keyboard slides in after a form opens, and Android
+/// reports its height a little later still. Waits until that height has
+/// stopped changing, so a scroll measures the space that is really left.
+/// Widget tests have no keyboard, so it returns at once there.
+Future<void> waitForKeyboard(WidgetTester tester) async {
+  if (tester.binding is! LiveTestWidgetsFlutterBinding) return;
+  var last = tester.view.viewInsets.bottom;
+  var steady = 0;
+  for (var i = 0; i < 30 && steady < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+    final inset = tester.view.viewInsets.bottom;
+    steady = inset == last ? steady + 1 : 0;
+    last = inset;
+  }
+  await tester.pumpAndSettle();
+}
+
+/// Scrolls [finder] into view, then taps it. On a phone it first waits for
+/// the keyboard, which would otherwise cover the row after the scroll.
 Future<void> tapInView(WidgetTester tester, Finder finder) async {
+  await waitForKeyboard(tester);
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);

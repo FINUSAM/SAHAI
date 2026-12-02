@@ -9,6 +9,87 @@ followed by v1.0.0 for the public release.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-02 (M7 Polish and safety)
+
+### Added
+- Onboarding on first install (M7 frames 1 to 9): name one or two areas, add a real project
+  with its first task and two subtasks, see the Summary show only the first, then practise
+  ticking off with Undo, setting aside and Wake now on a temporary copy that is thrown away, so
+  nothing is saved (decision 0008). Skip on every step keeps what was made. Replay onboarding in
+  Settings adds new items next to the existing ones.
+- The full Settings screen (M7 frames 10 to 13): editable set-aside preset times with Reset to
+  defaults, Day starts at (midnight to 6 AM), the default Show before due and the Reminder time
+  for recurring items. The Summary, presets and reminders pick up a change at once.
+- About Sahai (version, where the data lives, what's coming, open-source licences) and Send
+  feedback, which opens the email app with only the address and subject filled in.
+- Android Auto Backup: the database and its write-ahead log go to your own Google account and
+  come back on a reinstall or a new phone; caches, the pre-migration copies and SQLite's `-shm`
+  file are left out. The log is folded into the database each time the app goes to the
+  background.
+- Settings' Backup section (M7 frames 10 and 14) shows the size of the data on the phone
+  against 20 MB, and above 20 MB warns that Android's backup may stop (AT-112).
+- Log retention: activity older than 12 months becomes daily totals in the new
+  `event_daily_summaries` table at app start (PRD 9, E-004, AT-113). The latest completion or
+  skip of each repeating item is kept so it can still be reopened (decision 0009).
+- Reopen last completion and Reopen last skip for repeating items, in the Explorer menu and the
+  Set-Aside page's sheet, with their dates ("Done Nov 7, was due Nov 5"). The old due date
+  comes back and the log records a `reopened` event (E-018, AT-125 to AT-127, #86).
+- Due dates on one-off items (E-019, #87): projects, tasks, subtasks and one-off stream items get
+  a Due date row on the create and edit forms and the capture's Create form, with a date
+  picker (days before today greyed, ✕ to clear) and Remind me: On the day, 1 day, 3 days or
+  1 week before, or No reminder, each with its date (M7 frames 19 to 22, 27). The label reads
+  "Due Nov 20", "Due today" or "3 days overdue" with a calendar mark on the Summary and in
+  the Explorer, and goes when the item is done (frames 23, 24). A due date never hides an item
+  or brings one onto the Summary. Every change logs `due_changed`, without the text
+  (AT-128, AT-131 to AT-133).
+- Due-date reminders at the Reminder time: the early one chosen and one on the due day, which get
+  through a set-aside area or an earlier step, share a notification when due together and stop
+  once done. Tapping one for an item the Summary hides opens a sheet that says why, with Mark
+  done (not when locked), Change due date and Open in tree (frames 25, 26, AT-129, AT-130).
+- An accessibility pass over every screen at normal size and the largest font: labelled buttons,
+  48 dp tap targets and nothing cut off, all passing without changes (AT-116, AT-117). Both drag
+  gestures have button alternatives.
+- Tests for set-aside times across time zones (AT-118) and for a change and its log event being
+  saved together or not at all (AT-119), and the AT-114 speed check with 10,000 items, which runs
+  on the phone in profile mode at close-out.
+- Approved M7 Polish and safety wireframes in `docs/design/m7-polish/` (18 frames): onboarding
+  with a practice step that saves nothing, the full Settings screen, editable preset times,
+  Day starts at, the 20 MB backup warning, About, Replay onboarding, Send feedback and the
+  largest font; the choices made with them; the M7 plan in `docs/plans/0009-m7-polish.md`.
+- PRD edit E-018 (a repeating item's last completion or skip can be reopened) and acceptance
+  tests AT-125 to AT-127 for it. Due dates on one-off items (#87) are in M7 too, after a design
+  step of their own.
+- Approved wireframes for due dates on one-off items (#87) in `docs/design/m7-polish/`
+  (frames 19 to 27): the Due date row, the date picker, the Remind me choices, due labels on
+  the Summary and in the Explorer, the reminders and the hidden-item sheet, and the capture's
+  Create form; the choices made with them; PRD edit E-019 and acceptance tests AT-128 to
+  AT-133. Plan 0009 now lists PR 3's #87 steps.
+
+### Changed
+- Database version 3 adds the `event_daily_summaries` table and a `due_reminder` column on
+  `nodes` for #87. It only adds: every existing row is kept, and the database is copied first
+  as before.
+- Due dates outside the current year show the year, such as "Due Mar 15, 2028", on cards, in
+  the Explorer, on the Repeat form, in the Done and Skipped messages and in reminders (#85).
+- The Exact reminders hint now says reminders can arrive up to about an hour late (E-012).
+- The version is 0.7.0+7.
+- `tool/generate_test_matrix.py` lists tests added later under their own milestone, counts the
+  total itself, and now includes the notes and PRD-edit rows that had been added to the matrix
+  by hand, so regenerating no longer loses them. The matrix totals are corrected.
+
+### Fixed
+- The docs and `integration_test/speed_test.dart` said `flutter drive` doesn't uninstall the
+  app. It does, which deleted the owner's recent items on the phone. The profile-mode speed
+  check now runs only on a spare phone or an emulator, and any test install on a phone with
+  real data comes after `adb shell bmgr backupnow com.finusam.sahai`.
+- Four tests that failed on the phone: rows under the real keyboard are now scrolled into view
+  before they're tapped (AT-090, AT-130, AT-132), and the time picker helper works when the
+  phone uses the 24-hour clock (AT-109). On a phone the tests also wait for the keyboard to
+  finish sliding in before they scroll, and AT-132 scrolls back to the Remind me line after the
+  keyboard returns; the full on-phone suite then passes 212 of 212.
+- The tech plan and plan 0009 wrongly said the M2 engine benchmark was never built;
+  `tool/benchmark.dart` has existed since M2.
+
 ## [0.6.0] - 2026-11-20 (M6 Capture)
 
 ### Added

@@ -108,7 +108,7 @@ The cost is O(n log n), because sibling lists are sorted. The engine also return
 
 - **Clock.** Everything gets the time from an injected `Clock` (`package:clock`). Tests use a fixed or advancing fake clock. Nothing calls `DateTime.now()` directly. There's no standard lint rule for this, so a CI step searches `lib/` for it and fails outside the one clock file.
 - **Logical day.** `logicalDate(instant, dayStartHour)` returns the calendar date a moment belongs to. Before the day-start hour (default 4:00 AM), it's still the previous day. This one function drives presets (AT-043, AT-110), due labels (AT-062, AT-063) and recurring show dates (AT-061).
-- **Presets.** Computed from the logical day: Tonight = 8 PM, Tomorrow morning = next logical day 8 AM, 3 days later = logical day + 3 at 8 AM, Next week = next Monday 8 AM. Presets in the past are hidden (AT-044). The times are user-editable (M7).
+- **Presets.** Computed from the logical day: Tonight = 8 PM, Tomorrow morning = next logical day 8 AM, 3 days later = logical day + 3 at 8 AM, Next week = next Monday 8 AM. Presets in the past are hidden (AT-044). Only the times are user-editable (M7, AT-109): they're stored as JSON in `settings.presets`, with null meaning the PRD times. A Tonight time earlier than the day start, such as 12:30 AM, falls after midnight that night.
 - **Where (M3).** `logicalDate` and the presets are in `lib/engine/time.dart`, the set-aside scope in `lib/engine/scope.dart`. They read wall-clock rules in the phone's local zone (`toLocal()`) and return local times; actions store them as UTC.
 - **Storage.** Instants (`snooze_until`, `created_at`, `updated_at`, `completed_at`, event times) are stored as UTC milliseconds. A set-aside time is an absolute moment, so it survives a time-zone change (AT-118). Due dates are stored as local calendar dates (`YYYY-MM-DD`) and read in the phone's *current* time zone (AT-081).
 
@@ -120,8 +120,16 @@ The cost is O(n log n), because sibling lists are sorted. The engine also return
 - **On the Set-Aside page** ([E-005](../PRD_Edits.md#e-005-recurring-items-waiting-for-their-show-date-are-listed-on-the-set-aside-page)). Waiting recurring items are listed at their effective wake time: the later of the show time and any `snooze_until`. **Wake now** and **Change time** on one store the chosen time in `snooze_until` and set `snooze_overrides_show = true`, so that time replaces the computed show time for this occurrence only. Completing or skipping the occurrence clears both, so the due date and schedule are never touched.
 - **Completion.** Write a `completed` event that includes the due date (AT-082), advance `due_on`, keep status TODO (AT-077), and clear `snooze_until`. All of this happens in one transaction, with an undo token that restores the old `due_on` (AT-070, E-001).
 - **Skip and Stop repeating.** Skip logs `skipped` and advances `due_on` from the due date. Stop repeating clears the schedule and due date and logs `repeat_stopped`. Each has an undo token, and Undo logs `skip_undone` or `repeat_restored` ([E-011](../PRD_Edits.md#e-011-skip-and-stop-repeating-have-undo-and-the-log-records-them)). An Undo that arrives after the occurrence moved on is refused.
+- **Reopen last completion or skip** ([E-018](../PRD_Edits.md#e-018-a-repeating-items-last-completion-or-skip-can-be-reopened), M7). The `completed` or `skipped` event's payload already holds what Undo needs (`due_on`, `next_due_on`, any set-aside), so reopening reuses it. It's offered only for an item's latest completion or skip, only if no `completion_undone`, `skip_undone` or `reopened` event names it, and only while `due_on` still equals its `next_due_on` (so an edit to Next due ends it). Reopening restores the occurrence as it was before the tick, logs `reopened` with `undoes_event_id` and the restored `due_on`, and lets the card surface again (it's a deliberate return, not an Undo), in one transaction. It's in the Explorer menu and the Set-Aside page's sheet, never on the Summary.
 - **One wake rule.** `TreeNode.wakeAt` returns when a node comes back, so the Summary, `nextChangeAt`, the Set-Aside list and Wake now agree. Because a show time isn't stored, the catch-up before each write compares the Summary whenever any item has a due date. A bill reaching its show date gets `surfaced` dated at that time (E-002), and no `woke`.
 - **Due labels.** "Due Nov 5", "Due today", "N days overdue", measured in logical days (AT-062, AT-063). While one shows, `nextChangeAt` includes the next day start.
+
+### 4.4a One-off due dates ([E-019](../PRD_Edits.md#e-019-one-off-items-can-have-a-due-date-with-a-reminder), M7)
+
+- **Where.** Projects, tasks, subtasks and one-off stream items can have `due_on` without a schedule, plus `due_reminder` (null for On the day, `1_day`, `3_days`, `1_week` or `none`). `TreeNode.hasOneOffDue` tells them apart from repeating items. Domains, streams and repeating items are refused (`cantHaveDueDate`), and a changed date before today is refused (`pastDueDate`); an overdue date can be kept while Remind me changes.
+- **No effect on the Summary.** Only repeating items wait for a show date: `wakeAt` ignores a one-off due date, so it never hides an item, brings one onto the Summary or changes the order.
+- **Log.** `setDueDate` and `create` log `due_changed` with `old_due_on`, `due_on`, `old_reminder` and `reminder` (by name), never the text, in the same transaction. Completing keeps the due date, so Undo and Reopen bring the label and reminders back.
+- **Labels.** The same words as a bill's, with a calendar mark instead of the repeat mark, bold once overdue, and none on a DONE item. In the Explorer: "Task · due Nov 20", with the lock on a locked row.
 
 ### 4.5 Surfaced events (PRD 9, PRD_Edits E-001 and E-002)
 
@@ -178,20 +186,20 @@ See [decision 0002](../decisions/0002-database-drift-sqlite.md).
 
 - **Engine:** **drift** on SQLite, opened with `drift_flutter`. Since `sqlite3` 3.x, SQLite is bundled automatically; the old `sqlite3_flutter_libs` package is end-of-life and not used.
 - **Threading:** the database runs on a background isolate (a separate Dart thread) so queries never block the UI (PRD 13).
-- **File:** `sahai.sqlite` in the app's private files directory.
+- **File:** `sahai.sqlite` in the app's private storage, in `app_flutter/`, the documents folder `drift_flutter` uses.
 - **Journal mode:** WAL (write-ahead log). Recent changes sit in `sahai.sqlite-wal` until a checkpoint copies them into the main file. Android Auto Backup therefore includes **both** `sahai.sqlite` and `sahai.sqlite-wal` (section 8), so a backup is complete even if the app was killed before it could checkpoint. A full checkpoint each time the app goes to the background is kept as a second layer; it keeps the WAL small and usually empty. (Changed 2026-11-04; the plan originally backed up the main file only.)
 
 ### Tables (PRD 10)
 
 | Table | Notes |
 |---|---|
-| `nodes` | All six node types in one table, as in PRD 10. `id` is a UUID v4 string. `status` is null for domains and streams. `due_on` is `TEXT YYYY-MM-DD`; `recurrence` is JSON text. Two additions: `deleted_by_event` ([E-003](../PRD_Edits.md#e-003-deleting-a-node-soft-deletes-everything-under-it-and-undo-restores-exactly-that)) and `snooze_overrides_show` (§4.4, E-005). Indexes: `(parent_id, status, is_deleted)` and `(snooze_until)`. |
+| `nodes` | All six node types in one table, as in PRD 10. `id` is a UUID v4 string. `status` is null for domains and streams. `due_on` is `TEXT YYYY-MM-DD`; `recurrence` is JSON text. Three additions: `deleted_by_event` ([E-003](../PRD_Edits.md#e-003-deleting-a-node-soft-deletes-everything-under-it-and-undo-restores-exactly-that)), `snooze_overrides_show` (§4.4, E-005) and, from schema v3, `due_reminder` (when a one-off item's due-date reminder arrives; null means On the day, [E-019](../PRD_Edits.md#e-019-one-off-items-can-have-a-due-date-with-a-reminder)). Indexes: `(parent_id, status, is_deleted)` and `(snooze_until)`. |
 | `context_groups` | As PRD 10. |
 | `summary_slots` | As PRD 10. Primary key `owner_id`. |
-| `events` | As PRD 9. Append-only: rows are never updated or deleted, except by retention compaction (M7). |
+| `events` | As PRD 9. Append-only: rows are never updated or deleted, except by retention compaction (M7, see Log retention below). |
 | `captures` | As PRD 10. |
 | `settings` | A single row, with typed columns per setting plus `updated_at`. |
-| `event_daily_summaries` | Seventh table ([E-004](../PRD_Edits.md#e-004-compacted-activity-log-summaries-live-in-their-own-table)): `day`, `domain_id`, `group_id`, `event_type`, `count`. Filled by log compaction (M7). |
+| `event_daily_summaries` | Seventh table ([E-004](../PRD_Edits.md#e-004-compacted-activity-log-summaries-live-in-their-own-table)), schema v3 (M7): `id`, `day` (the logical day as `YYYY-MM-DD`), `domain_id`, `group_id`, `event_type`, `count`. Filled by log compaction. Index on `day`. |
 | `summary_visible` | Schema v2 (M2): `node_id`, `surfaced_at`. The cards currently on the Summary, kept in step with the `surfaced` events (§4.5). Not user data: it is rebuilt from the tree, and its only job is to make the surfaced diff survive a restart. |
 
 Every table has `created_at`/`updated_at` in UTC ms and `is_deleted`. Every write sets `updated_at` (AT-010).
@@ -203,6 +211,13 @@ Deleting a node flags it and every node under it with `is_deleted = true` and `d
 ### Transactions and undo
 
 Each action (complete, undo, set aside, wake, delete, restore, reopen, move, reorder, convert a capture) is **one transaction**: change rows, write the event, commit. A force-close mid-way leaves either all of it or none of it (AT-119). The action returns an undo token; the snackbar holds it for 5 seconds (AT-025, AT-026), and Undo runs the reverse action, also as one transaction.
+
+### Log retention (PRD 9, M7)
+
+- `compactEventLog` (`lib/data/log_retention.dart`) runs once at each app start, after the first frame, so the Summary never waits for it. The `events_occurred_at` index keeps the search cheap when there's nothing to do.
+- Events whose logical day is more than 12 months before today become counts per logical day, domain, group and event type, and the raw rows are deleted, in one transaction. The logical day uses the event's own `tz_offset_minutes` and the current Day starts at, so travel doesn't move an event to another day.
+- It keeps the latest `completed` or `skipped` event of each repeating item, because Reopen still needs it ([decision 0009](../decisions/0009-compaction-keeps-reopenable-events.md)).
+- It reads only ids, types and times, never task content, and logs nothing.
 
 ### Migrations
 
@@ -227,7 +242,13 @@ See [decision 0003](../decisions/0003-state-management-and-navigation.md).
 - on app resume (`AppLifecycleListener`), which also re-reads the time zone
 - when `nextChangeAt` arrives (a single `Timer`)
 
-The last three live in `SummaryRefresher` (`lib/app/summary_refresher.dart`, M3). It calls `recompute()`, which logs the wakes, then bumps a tick that `summaryProvider` watches.
+The last three live in `SummaryRefresher` (`lib/app/summary_refresher.dart`, M3). It calls `recompute()`, which logs the wakes, then bumps a tick that `summaryProvider` watches. A settings change (M7) also recomputes, since a new Day starts at or Show before due can make items appear.
+
+### First run and onboarding (PRD 8.1, M7)
+
+- `SahaiApp` opens the database, then builds the router on `/onboarding` only when onboarding was never finished or skipped and there are no areas (`needsOnboarding` in `lib/data/onboarding.dart`). An install with data goes straight to the Summary.
+- Each step saves on Next through `NodeActions`, so their `created` events are real. Skip and Go to my Summary set `settings.onboarding_done`.
+- The practice step runs the real Summary and Set-Aside screens in their own `ProviderContainer`, on an in-memory copy of what onboarding made ([decision 0008](../decisions/0008-onboarding-practice-copy.md)). `PracticeScope` hides the ways out of the copy: the Settings button and Open in tree.
 
 ---
 
@@ -249,8 +270,9 @@ The approach is to **plan notifications ahead of time with the engine, and resch
   - With no lead days the two reminders fall on one day, so only the due-day one is sent.
   - A group whose dates differ reads "2 items are due", and each line gives its own date.
   - Tapping a reminder for a bill that isn't on the Summary opens its sheet, with a note saying why.
+- **One-off due dates (E-019, M7)** get a reminder on the day of their Remind me choice and one on the due day while not done, at the same reminder moment as a bill's (`dueReminderAt`, shared with the form). Both get through set-aside ancestors and earlier steps; the item stays off the Summary. The early one reads "is due Fri, Nov 20". Tapping one for a hidden item opens its sheet saying why (set aside, or waiting for an earlier step), with Mark done (not when locked, E-007), Change due date (the edit form) and Open in tree.
 - **Rescheduling.** Everything is cancelled and rescheduled after each action, on app start, on resume and after a time-zone change. The phone's own alarm list survives restarts through the plugin's boot receiver (AT-057).
-- **Late reminders (#77).** Rescheduling would cancel a reminder whose time has passed but that Android hasn't delivered. So the app first reads the plugin's pending list, which holds only undelivered reminders, and each reminder carries its time because that list gives none. A recurring reminder that's late, still applies and is for an item not on the Summary shows at once, with an id from 1000 up so a scheduled reminder can't replace it. Anything else late is dropped: with the app open, a card on the Summary needs no reminder.
+- **Late reminders (#77).** Rescheduling would cancel a reminder whose time has passed but that Android hasn't delivered. So the app first reads the plugin's pending list, which holds only undelivered reminders, and each reminder carries its time because that list gives none. A due-date reminder (a bill's or a one-off item's) that's late, still applies and is for an item not on the Summary shows at once, with an id from 1000 up so a scheduled reminder can't replace it. Anything else late is dropped: with the app open, a card on the Summary needs no reminder.
 - **Horizon.** The plan covers the next **60 days**, capped at **100 scheduled notifications**. Android allows 500 alarms per app. If the app isn't opened for over 60 days, later reminders aren't scheduled. This is listed as risk R4.
 - **Inexact by default.** Reminders may arrive late, usually within an hour (PRD 7, E-012). That's Android's limit on Android 12 and higher, and Doze or battery saver can make it later. With "Exact reminders" on, the app asks for Android's alarm permission (`SCHEDULE_EXACT_ALARM`; Android 14 and higher deny it by default and send the user to a system screen) and uses exact scheduling (AT-058).
 - **Notification permission.** On Android 13 and higher, `POST_NOTIFICATIONS` is requested the first time the user sets something aside, never at launch (AT-055).
@@ -283,10 +305,12 @@ Each permission still needs the owner's approval when it's added, as with packag
 
 ### Auto Backup (PRD 3, M7)
 
-- `android:allowBackup="true"`, with `fullBackupContent` (Android 11 and lower) and `dataExtractionRules` (Android 12 and higher) pointing to rule files.
-- The rules **include** `sahai.sqlite` and `sahai.sqlite-wal`, and **exclude** `sahai.sqlite-shm` (a cache SQLite rebuilds), `pre-migration/`, caches and temp files. Android stops the app's process before copying files, so the pair is consistent; this is confirmed against the Android documentation when the rules are written in M7.
+- `android:allowBackup="true"`, with `fullBackupContent="@xml/backup_rules"` (Android 11 and lower) and `dataExtractionRules="@xml/data_extraction_rules"` (Android 12 and higher, with the same rules for `<cloud-backup>` and `<device-transfer>`). No permission is needed.
+- The rules **include** `app_flutter/sahai.sqlite` and `app_flutter/sahai.sqlite-wal` in the `root` domain (the app's private storage) and the shared preferences. Once any rule includes something, Android backs up only what's included, so `sahai.sqlite-shm` (a cache SQLite rebuilds), `pre-migration/` and the rest of `app_flutter/` stay out. Caches and `no_backup/` are never backed up. A unit test reads both rule files so a rule can't go missing.
+- Checked against Android's documentation on 2026-11-20: Android shuts the app down before backing it up, so the database and its WAL are copied as a consistent pair. Apps targeting Android 12 or higher need `dataExtractionRules` for phone-to-phone transfer, and `fullBackupContent` still covers Android 11 and lower.
+- The WAL is checkpointed each time the app goes to the background (`DataUpkeep`), as a second layer.
 - The restore test (AT-111) is run with uncheckpointed changes in the WAL, to prove the backup carries the latest edits.
-- The database size is shown in Settings, with a warning above 20 MB (AT-112).
+- The database size (the main file and its WAL, the files that are backed up) is shown in Settings against 20 MB, with a warning above it (AT-112).
 - Restore is tested on a real device with `adb shell bmgr` (AT-111).
 
 ### Signing and release (M8)
@@ -301,14 +325,15 @@ Each permission still needs the owner's approval when it's added, as with packag
 | Level | Tool | What it covers | Where it runs |
 |---|---|---|---|
 | **Unit** | `flutter test` | Engine rules, recurrence, presets, labels, notification planner, actions and repositories against an in-memory SQLite database, migrations | Every PR (CI) |
-| **Widget** | `flutter test` | Each screen with fake providers: cards, snackbar Undo, pickers, menus, accessibility labels, large fonts | Every PR (CI) |
+| **Widget** | `flutter test` | Each screen with fake providers: cards, snackbar Undo, pickers, menus, accessibility labels, large fonts. Every screen is checked at normal size and 200% text for labelled buttons, 48 dp tap targets and overflow (`a11y_screens_test.dart`, `m7_accessibility_test.dart`) | Every PR (CI) |
 | **Integration** | `integration_test` | Key flows on an emulator or phone: restart persistence, reorder, complete and undo | Before merging a milestone into `main`, and on demand |
 | **Real device (manual)** | Phone | Notifications with the app closed, restarts, widget, share sheet, backup restore, TalkBack, release checks | Listed in each PR; recorded in the AT sheet |
 
 - **Naming:** a test that covers an acceptance test starts with its ID, e.g. `test('AT-034 waking subtask takes its place back', …)`. Tests for PRD edits use the edit ID, e.g. `E-002 …`.
-- **Fake clock:** time tests set the clock to the AT sheet's dates (November 2026; Nov 1 is a Sunday) and advance it. Time-zone tests switch the `timezone` location in-process, e.g. Asia/Kolkata to Asia/Dubai (AT-081, AT-118).
+- **Fake clock:** time tests set the clock to the AT sheet's dates (November 2026; Nov 1 is a Sunday) and advance it. Times are stored as UTC moments, so time-zone tests compare the same moment written as UTC and as local time; a real zone switch, such as Asia/Kolkata to Asia/Dubai, is a check on the phone (AT-081, AT-118).
 - **Coverage report:** a small script in `tool/` lists the AT IDs found in test names and compares them with the matrix, so gaps show up in PRs.
-- **Performance:** a generator builds a 10,000-item tree. The engine benchmark runs on the development machine from **M2** as an early warning. The real check (AT-114) is on a mid-range phone with a profile build in M7.
+- **Performance:** a generator (`test/perf/at114_speed.dart`, M7) fills a throwaway database with a little over 10,000 items and times opening it to the first Summary frame and a recompute after completing an item. It adds to the M2 engine benchmark (`tool/benchmark.dart`), which times the engine alone on 10,000 items, by timing the database and the first Summary frame as well. Run on a computer it reports times without checking them, since debug builds are much slower. The real check (AT-114) is a profile build on a mid-range phone: `flutter drive --profile --driver=test_driver/integration_test.dart --target=integration_test/speed_test.dart` (`flutter test` has no profile mode). `flutter drive` stops and uninstalls the app when it finishes, which deletes its data, so it runs only on a spare phone or an emulator, never the owner's phone. Android's own start-up is timed with `adb shell am start -W` on the release build, with the screen on and unlocked.
+- **Atomic writes:** AT-119 makes SQLite refuse the log write with a temporary trigger and checks that the change itself was rolled back.
 - **Bug fixes:** a failing test comes first (CLAUDE.md).
 
 The full mapping of all 124 tests is in [test-matrix.md](test-matrix.md).
@@ -339,7 +364,7 @@ Notes:
 
 - **Logging.** One small `log` helper that accepts IDs, types and counts only. There's no way to pass task or capture text, and `avoid_print` is on. Release builds log nothing to the console.
 - **No network code.** No HTTP client package is a dependency, and the CI permission check backs this up.
-- **Send feedback** (M7) opens the user's email app with an Android `ACTION_SENDTO` intent, using a few lines of our own Kotlin through a platform channel (a bridge from Dart to Android code). Sahai itself sends nothing.
+- **Send feedback** (M7) opens the user's email app with an Android `ACTION_SENDTO` intent, using a few lines of our own Kotlin in `MainActivity` through the `sahai/app` platform channel (a bridge from Dart to Android code). Only the address and the subject "Sahai feedback (version)" are filled in; the body is empty. The same channel gives the version for About, so no package is needed. Sahai itself sends nothing, and no manifest change was needed.
 
 ---
 
@@ -381,7 +406,7 @@ Before each milestone: wireframes approved (PRD 16), the developer's estimate, a
 | **M4** Recurring | Schedules, due labels, skip, stop repeating, recurring reminders | Recurrence functions, show-time calculation | Time-zone and month-end edge cases; a full simulated month with the fake clock | 22 (17) |
 | **M5** Groups and order | Groups, inheritance, drag between groups, saved positions | Slots (4.6) | Drag-and-drop accessibility needs button alternatives (AT-116) | 12 (9) |
 | **M6** Capture | Scratchpad, convert form, widget, share target | Captures, `captured`/`converted` events | The widget is a button that opens a lightweight text dialog, since Android widgets can't hold a text field ([E-009](../PRD_Edits.md#e-009-the-v1-home-screen-widget-opens-a-lightweight-text-capture-dialog)): spike, then a decision record. Done: [decision 0007](../decisions/0007-capture-widget-and-share.md), no packages | 10 (9) |
-| **M7** Polish and safety | Onboarding, full Settings, backup rules, 20 MB warning, log retention, accessibility, speed check | Retention compaction | Backup restore on a real device; TalkBack pass | 16 (7) |
+| **M7** Polish and safety | Onboarding, full Settings, backup rules, 20 MB warning, log retention, accessibility, speed check, the year on due dates (#85), Reopen for repeating items (#86), due dates on one-off items (#87) | Retention compaction; reopening a repeating item (E-018); reminders for one-off due dates (E-019) | Backup restore on a real device; TalkBack pass; due reminders through a set-aside area | 25 (10) |
 | **M8** Release prep | Icon, store listing, privacy policy, Data safety form, testing track upload | — | Play Console account type and the 12-tester rule (PRD 2) | 4 (3) |
 
 ---

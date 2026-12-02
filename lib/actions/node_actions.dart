@@ -4,7 +4,9 @@ import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
 
 import '../data/database.dart';
+import '../data/occurrences.dart';
 import '../data/settings.dart';
+import '../engine/due.dart';
 import '../engine/groups.dart';
 import '../engine/node_type.dart';
 import '../engine/order.dart';
@@ -56,6 +58,11 @@ abstract final class EventTypes {
   /// Undo after stopping repeating; points at the `repeat_stopped` event
   /// (E-011).
   static const repeatRestored = 'repeat_restored';
+
+  /// A one-off item's due date was set, changed or cleared, or its Remind
+  /// me changed. The payload holds the old and new dates and the reminder
+  /// choice, never the item's text (E-019, AT-133).
+  static const dueChanged = 'due_changed';
 
   /// An order change, on the Summary or in the Explorer (E-015). The payload
   /// holds the old and new position and group (PRD 9).
@@ -121,6 +128,17 @@ enum RejectReason {
 
   /// A capture with no text.
   emptyCapture,
+
+  /// Reopen last completion or skip with nothing that can be reopened
+  /// (E-018).
+  nothingToReopen,
+
+  /// A one-off due date on a domain, a stream or a repeating item, which
+  /// uses its schedule's Next due instead (E-019).
+  cantHaveDueDate,
+
+  /// A new due date before today (E-019).
+  pastDueDate,
 }
 
 class ActionRejected implements Exception {
@@ -140,6 +158,9 @@ class NodeActions {
 
   final SahaiDatabase _db;
   final Clock _clock;
+
+  /// Now, from the injected clock, for messages written after an action.
+  DateTime get now => _clock.now();
   final IdGenerator _newId;
 
   /// The non-deleted tree, with the groups that still exist (E-014).
@@ -172,11 +193,12 @@ class NodeActions {
     String notes = '',
     Schedule? schedule,
     DateTime? dueOn,
+    DueReminder dueReminder = DueReminder.onTheDay,
     int? leadDays,
     String? group,
     String? fromCapture,
   }) {
-    assert((schedule == null) == (dueOn == null), 'A schedule needs a date.');
+    assert(schedule == null || dueOn != null, 'A schedule needs a date.');
     final cleanTitle = title.trim();
     if (cleanTitle.isEmpty) {
       throw const ActionRejected(RejectReason.emptyTitle);
@@ -192,6 +214,16 @@ class NodeActions {
       }
       if (schedule != null && type != NodeType.streamItem) {
         throw const ActionRejected(RejectReason.cantRepeat);
+      }
+      // A one-off due date: anything that can be ticked off (E-019).
+      final oneOffDue = schedule == null ? dueOn : null;
+      if (oneOffDue != null) {
+        if (!type.hasStatus) {
+          throw const ActionRejected(RejectReason.cantHaveDueDate);
+        }
+        if (oneOffDue.isBefore(await _today())) {
+          throw const ActionRejected(RejectReason.pastDueDate);
+        }
       }
       if (fromCapture != null && !await _isLiveCapture(fromCapture)) {
         throw const ActionRejected(RejectReason.notFound);
@@ -221,6 +253,7 @@ class NodeActions {
                     : leadDays ?? (await _settings()).defaultLeadDays,
               ),
               groupId: Value(setting),
+              dueReminder: Value(oneOffDue == null ? null : dueReminder.dbName),
               createdAt: now,
               updatedAt: now,
             ),
@@ -240,6 +273,18 @@ class NodeActions {
         domainId: domainId,
         groupId: groupId,
       );
+      if (oneOffDue != null) {
+        // Setting a due date is logged even when it comes with the item
+        // (E-019, owner's choice C for M7 PR 3).
+        await _log(
+          EventTypes.dueChanged,
+          nodeId: id,
+          nodeType: type,
+          domainId: domainId,
+          groupId: groupId,
+          payload: _dueChange(null, null, oneOffDue, dueReminder),
+        );
+      }
       if (fromCapture != null) {
         await _log(
           EventTypes.converted,
@@ -257,6 +302,74 @@ class NodeActions {
       return id;
     });
   }
+
+  /// Sets, changes or clears a one-off item's due date and when its
+  /// reminder arrives (E-019, AT-128). Projects, tasks, subtasks and stream
+  /// items without a repeat; a repeating item uses its schedule's Next due.
+  /// A new date can't be before today, but an overdue date can be kept
+  /// while Remind me changes. Logs `due_changed` with the old and new
+  /// values (AT-133); does nothing if nothing changed.
+  Future<void> setDueDate(
+    String id,
+    DateTime? dueOn, {
+    DueReminder reminder = DueReminder.onTheDay,
+  }) => _write(() async {
+    final tree = await loadTree();
+    final node = tree[id];
+    if (node == null) throw const ActionRejected(RejectReason.notFound);
+    if (!node.type.hasStatus || node.isRecurring) {
+      throw const ActionRejected(RejectReason.cantHaveDueDate);
+    }
+    final newDue = dueOn == null
+        ? null
+        : DateTime(dueOn.year, dueOn.month, dueOn.day);
+    final newReminder = newDue == null ? DueReminder.onTheDay : reminder;
+    final oldReminder = node.dueOn == null
+        ? DueReminder.onTheDay
+        : node.dueReminder;
+    if (newDue == node.dueOn && newReminder == oldReminder) return;
+    if (newDue != null &&
+        newDue != node.dueOn &&
+        newDue.isBefore(await _today())) {
+      throw const ActionRejected(RejectReason.pastDueDate);
+    }
+    await (_db.update(_db.nodes)..where((n) => n.id.equals(id))).write(
+      NodesCompanion(
+        dueOn: Value(newDue == null ? null : formatDueOn(newDue)),
+        dueReminder: Value(newDue == null ? null : newReminder.dbName),
+        updatedAt: Value(utcMillis(_clock)),
+      ),
+    );
+    await _log(
+      EventTypes.dueChanged,
+      nodeId: id,
+      nodeType: node.type,
+      domainId: tree.domainOf(id)?.id,
+      groupId: tree.effectiveGroupOf(id),
+      payload: _dueChange(node.dueOn, oldReminder, newDue, newReminder),
+    );
+    await _syncSummary();
+  });
+
+  /// The `due_changed` payload: dates as `YYYY-MM-DD` or null, and the
+  /// reminder choices by name (E-019). Never the item's text.
+  Map<String, Object?> _dueChange(
+    DateTime? oldDue,
+    DueReminder? oldReminder,
+    DateTime? newDue,
+    DueReminder newReminder,
+  ) => {
+    'old_due_on': oldDue == null ? null : formatDueOn(oldDue),
+    'due_on': newDue == null ? null : formatDueOn(newDue),
+    'old_reminder': oldDue == null ? null : oldReminder?.logName,
+    'reminder': newDue == null ? null : newReminder.logName,
+  };
+
+  /// Today's logical date, by Day starts at (PRD 7).
+  Future<DateTime> _today() async => logicalDate(
+    _clock.now(),
+    dayStartMinutes: (await _settings()).dayStartMinutes,
+  );
 
   /// Changes a node's title and notes. Not an activity log event in PRD 9.
   Future<void> edit(String id, {String? title, String? notes}) {
@@ -847,6 +960,84 @@ class NodeActions {
     await _syncSummary();
   });
 
+  /// The completion or skip each repeating item can reopen, by node id
+  /// (E-018): only its latest, only if nothing has cancelled it, and only
+  /// while its due date hasn't moved on since, for example through an
+  /// edit to Next due.
+  Future<Map<String, ReopenableOccurrence>> reopenableOccurrences() async {
+    final latest = await latestOccurrenceEvents(_db);
+    if (latest.isEmpty) return {};
+    final tree = await loadTree();
+    final cancelled = await cancelledEventIds(
+      _db,
+      latest.map((e) => e.eventId),
+    );
+    final settings = await _settings();
+    return {
+      for (final event in latest)
+        if (_reopenable(tree, event, cancelled) case final node?)
+          node.id: ReopenableOccurrence(
+            eventId: event.eventId,
+            skipped: event.eventType == EventTypes.skipped,
+            on: logicalDate(
+              DateTime.fromMillisecondsSinceEpoch(
+                event.occurredAt,
+                isUtc: true,
+              ),
+              dayStartMinutes: settings.dayStartMinutes,
+            ),
+            dueOn: parseDueOn(_payloadOf(event)[_dueOnKey]! as String),
+          ),
+    };
+  }
+
+  /// [event]'s node, if [event] can still be reopened.
+  TreeNode? _reopenable(Tree tree, EventRow event, Set<String> cancelled) {
+    final node = tree[event.nodeId!];
+    if (node == null || !node.isRecurring || node.dueOn == null) return null;
+    if (cancelled.contains(event.eventId)) return null;
+    final payload = _payloadOf(event);
+    if (payload[_dueOnKey] is! String) return null;
+    return payload[_nextDueOnKey] == formatDueOn(node.dueOn!) ? node : null;
+  }
+
+  Map<String, Object?> _payloadOf(EventRow event) =>
+      jsonDecode(event.payload) as Map<String, Object?>;
+
+  /// Reopen last completion or Reopen last skip on a repeating item
+  /// (E-018, AT-125 to AT-127): the occurrence comes back as it was before
+  /// the tick, with its old due date. The `completed` or `skipped` event
+  /// stays, and a `reopened` event names it. Unlike Undo this is a
+  /// deliberate return, so the card surfaces again if it shows. Returns
+  /// what was reopened.
+  Future<ReopenableOccurrence> reopenOccurrence(String id) => _write(() async {
+    final reopenable = (await reopenableOccurrences())[id];
+    if (reopenable == null) {
+      throw const ActionRejected(RejectReason.nothingToReopen);
+    }
+    final event = await _requireEvent(
+      reopenable.eventId,
+      reopenable.skipped ? EventTypes.skipped : EventTypes.completed,
+    );
+    final tree = await loadTree();
+    final node = tree[id]!;
+    final occurrence = _payloadOf(event);
+    await _restoreOccurrence(occurrence, node);
+    await _log(
+      EventTypes.reopened,
+      nodeId: id,
+      nodeType: node.type,
+      domainId: tree.domainOf(id)?.id,
+      groupId: tree.effectiveGroupOf(id),
+      payload: {
+        'undoes_event_id': event.eventId,
+        _dueOnKey: occurrence[_dueOnKey],
+      },
+    );
+    await _syncSummary();
+    return reopenable;
+  });
+
   /// Reopens [nodeId] and its DONE ancestors, because a TODO child was just
   /// added or moved under it (E-008). Does nothing if none are DONE.
   Future<void> _reopenDoneChain(
@@ -1296,5 +1487,6 @@ class NodeActions {
     dueOn: row.dueOn == null ? null : parseDueOn(row.dueOn!),
     leadDays: row.leadDays,
     snoozeOverridesShow: row.snoozeOverridesShow,
+    dueReminder: DueReminder.fromDbName(row.dueReminder),
   );
 }
