@@ -1,12 +1,12 @@
 # M7 Polish and safety
 
-- **Status:** In progress
+- **Status:** Done
 - **Approved by:** FINUSAM on 2026-11-20 (wireframes and their choices); each PR's steps by the owner's "Proceed"
-- **Branches / PRs:** plan and wireframes `docs/m7-plan` (#53, #103); #87 design `docs/m7-due-dates`; PR 1 `feat/m7-onboarding-settings` (#54, with #85); PR 2 `feat/m7-backup-retention` (#55, with #86); PR 3 `feat/m7-due-dates-a11y-speed` (#56, with #87); close-out (#58); release (#57)
+- **Branches / PRs:** plan and wireframes `docs/m7-plan` (#53, #103); #87 design `docs/m7-due-dates`; PR 1 `feat/m7-onboarding-settings` (#54, with #85); PR 2 `feat/m7-backup-retention` (#55, with #86); PR 3 `feat/m7-due-dates-a11y-speed` (#56, with #87); phone fixes #109 and #111; close-out `docs/m7-close-out` (#58); release (#57)
 - **PRD sections:** 3, 4, 7, 8.1, 8.6, 9, 10, 13, 14, 16 (plus E-004, E-006, E-007, E-012, E-018, E-019)
 - **Acceptance tests:** AT-105 to AT-120 and AT-125 to AT-133 (25 rows: 10 Must, 15 Should)
 - **Wireframes:** [`docs/design/m7-polish/`](../design/m7-polish/) (frames 1 to 18 approved 2026-11-20; frames 19 to 27, for #87, approved 2026-11-20)
-- **Test devices:** OnePlus Nord 5 (OxygenOS 16 / Android 16)
+- **Test devices:** OnePlus Nord 5 (OxygenOS 16 / Android 16); AT-114 on a spare Samsung Galaxy A15 (SM-A155F, Android 16)
 
 ## Owner decisions for M7
 
@@ -112,11 +112,13 @@ Approved by the owner's "Proceed" on 2026-11-20, with three choices: (A) the bra
 
 **Close-out and release**
 
-25. [ ] Owner: release build on the phone; the Founder rows AT-105 to AT-110, AT-115 to AT-118, AT-120, AT-125 to AT-133, including a full airplane-mode pass (AT-115) and TalkBack (AT-116). AT-111 as agreed in the Notes. The on-phone suite runs only as `flutter test integration_test --no-uninstall`, after warning the owner, and never from an older version than the one installed
+25. [x] Owner: release build on the phone; the Founder rows AT-105 to AT-110, AT-115 to AT-118, AT-120, AT-125 to AT-133, including a full airplane-mode pass (AT-115) and TalkBack (AT-116). AT-111 as agreed in the Notes. The on-phone suite runs only as `flutter test integration_test --no-uninstall`, after warning the owner, and never from an older version than the one installed
    - **Before any install on the owner's phone** (a test build, or the release build over one): run `adb shell bmgr backupnow com.finusam.sahai` and confirm it reports success, so a fresh Google backup exists. Never run `flutter drive` on the owner's phone: it uninstalls the app (see 2026-11-21 under Changes to the plan)
    - **Phone session 1 (2026-11-21), on `dev` at 2797f1b:** 0.7.0 installed over 0.6.0. The on-phone suite passed 208 of 212; the 4 failures are test problems, fixed in their own PR: the real keyboard covers the Context group and Remind me rows (AT-090, AT-130, AT-132), and the phone uses the 24-hour clock (AT-109). The AT-114 profile run uninstalled the app and has no result; the debug run in the suite timed the recompute at 2.2 ms. The release start-up timings were taken with the screen locked and don't count. The owner's hands-on checks haven't started
    - **Phone session 2 (2026-11-21), on `dev` at 69c263a:** the owner said the data on the phone needn't be kept, so the runs went ahead although Google turned down two `bmgr backupnow` requests ("Transport rejected backup"). With #109, AT-109 and AT-130 passed; AT-090 and AT-132 still failed, because the keyboard slides in after the form opens and comes back when a sheet closes, scrolling the form up to the title. With the keyboard wait in `fix/m7-phone-keyboard-wait`, the full on-phone suite passed 212 of 212 (debug-mode AT-114: recompute 2.3 ms). The release build was reinstalled with `adb install -r`
-26. [ ] Close-out docs PR (#58), once the check passes: results on the test sheet, this plan, `CLAUDE.md` status
+   - **Owner's hands-on checks (reported 2026-12-02):** every Founder row passed, including the airplane-mode pass (AT-115) and TalkBack (AT-116). AT-111 counts as passed from 2026-11-21, when reinstalling the release build restored the last Google backup
+   - **AT-114 (2026-12-02), on a spare Samsung Galaxy A15 with no Sahai data,** without `flutter drive`: the profile build of `integration_test/speed_test.dart` was built with `flutter build apk --profile -t integration_test/speed_test.dart`, installed with `adb install -r` (which never uninstalls) and opened; the results were read from the phone's log. Opening 10,724 items to the first Summary frame took 1,642 ms (limit 2 s) and the slowest of 10 Summary recomputes 0.8 ms (limit 50 ms); all tests passed. The release build was then installed with `adb install -r`, and its cold starts with the screen unlocked took 639, 482, 467 and 477 ms
+26. [x] Close-out docs PR (#58), once the check passes: results on the test sheet, this plan, `CLAUDE.md` status
 27. [ ] Owner: release PR `dev` → `main` (#57, merge commit), tag `v0.7.0`. Tick #57 and #58, and close #57 and the milestone by hand after tagging
 
 ## Changes to the plan

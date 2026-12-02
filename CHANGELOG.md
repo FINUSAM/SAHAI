@@ -9,6 +9,8 @@ followed by v1.0.0 for the public release.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-02 (M7 Polish and safety)
+
 ### Added
 - Onboarding on first install (M7 frames 1 to 9): name one or two areas, add a real project
   with its first task and two subtasks, see the Summary show only the first, then practise
