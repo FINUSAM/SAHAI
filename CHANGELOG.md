@@ -9,6 +9,12 @@ followed by v1.0.0 for the public release.
 
 ## [Unreleased]
 
+### Added
+- Approved M8 Release prep wireframes in `docs/design/m8-release/` (10 frames): the three icon
+  options with B (the S in a tick circle) chosen, the start-up screens, About's Privacy policy
+  row, the in-app privacy policy, and the Play feature graphic, screenshots and listing text;
+  the choices made with them; the M8 plan in `docs/plans/0010-m8-release.md`.
+
 ## [0.7.0] - 2026-12-02 (M7 Polish and safety)
 
 ### Added
