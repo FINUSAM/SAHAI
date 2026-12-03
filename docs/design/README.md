@@ -16,6 +16,7 @@ Wireframes for each milestone's screens. PRD 16 makes approved wireframes a gate
 | M5 Groups and order | Grouped Summary, drag and button moves, group picker, Explorer groups, Context groups settings (14 frames) | **Approved** by FINUSAM, 2026-11-07 | [`m5-groups/`](m5-groups/) | [Sahai wireframes: M5 Groups and order](https://claude.ai/artifact/SA1DfAVLoFVkS1njswWto5) (private to the owner until shared) |
 | M6 Capture | Capture tab, edit and delete, create from a capture, Remove or Keep, home-screen widget, share target (17 frames) | **Approved** by FINUSAM, 2026-11-15 | [`m6-capture/`](m6-capture/) | [Sahai wireframes: M6 Capture](https://claude.ai/artifact/Syp64TDuh6QAMzxx4bgr69) (private to the owner until shared) |
 | M7 Polish and safety | Onboarding with the practice step, full Settings, presets, Day starts at, backup warning, About, Replay, Send feedback, largest font, due dates on one-off items (27 frames) | **Approved** by FINUSAM, 2026-11-20 | [`m7-polish/`](m7-polish/) | [Sahai wireframes: M7 Polish and safety](https://claude.ai/artifact/Ro6sSXNPPUcXdScF6F9GJe) (private to the owner until shared) |
+| M8 Release prep | App icon (three options, B chosen), home screen, themed icon, start-up screens, About's Privacy policy row, the in-app privacy policy, Play feature graphic, screenshots and listing text (10 frames) | **Approved** by FINUSAM, 2026-12-03 | [`m8-release/`](m8-release/) | [Sahai wireframes: M8 Release prep](https://claude.ai/artifact/4twwE2b8VEDA4z5hcjZ3Nu) (private to the owner until shared) |
 
 ## Brand
 
@@ -27,6 +28,8 @@ The owner's logo files are in [`brand/`](brand/): the "SAHAI" wordmark (`logo.pn
 | Off-white | `#F5F2ED` | Icon S (`res/drawable/ic_launcher_foreground.xml`), logo background |
 
 **Launcher icon (2026-11-04, placeholder):** an S monogram, off-white on teal, drawn by hand as a vector path in the same rounded spirit as the wordmark. It ships as an adaptive icon (`res/mipmap-anydpi-v26/ic_launcher.xml`) with the S reused as the monochrome layer for Android 13 themed icons, plus the five `mipmap-*dpi/ic_launcher.png` fallbacks rendered from the same shape. The wordmark itself is not used as the icon: five letters are unreadable at home-screen size. The wordmark is kept for the splash screen, README and store listing in M8, when the icon gets its final design with the real typeface.
+
+**Launcher icon (2026-12-03, final):** the owner chose option B from the M8 frames: the S inside the tick circle from the Summary cards, off-white on teal, with the same shapes as the monochrome layer. It replaces the placeholder in M8 PR 1. See [M8 Release prep](#m8-release-prep).
 
 ## M1 Explorer
 
@@ -338,3 +341,36 @@ Approved by the owner on 2026-11-20, along with the answers to the #87 questions
 - **Completing:** removes the label and stops the reminders. Undo or Reopen brings both back.
 - **Repeating stream items:** an item with Repeat on uses its schedule's Next due, not a separate due date. Stop repeating still clears the due date, so AT-080 is unchanged.
 - **Logging:** setting, changing or clearing a due date, or changing Remind me, logs `due_changed` with the old and new dates and the reminder choice, never the item's text.
+
+## M8 Release prep
+
+The icon frames use the brand teal `#0F6469` and off-white `#F5F2ED`. The wordmark in frames 4, 5 and 8 uses a similar free font (Quicksand) as a stand-in: in the app and the Play graphics it is a vector drawing of the real wordmark from `brand/logo.png`. Frames 6 and 7 are in the same style as M1 to M7.
+
+| # | Frame | Shows | Acceptance tests |
+|---|---|---|---|
+| 1 | [Icon options A, B and C](m8-release/01-icon-options.png) | A: the S redrawn. **B: the S in a tick circle (chosen).** C: one card in front of a fading stack. Each at full size, as a squircle, at 48 dp and as a themed icon | AT-124 |
+| 2 | [The three options on a home screen](m8-release/02-home-screen.png) | Each option next to other apps' icons, with the name Sahai under it | AT-124 |
+| 3 | [Themed icons (Android 13+)](m8-release/03-themed-icon.png) | The one-colour layer, tinted by the phone's wallpaper colours | AT-124 |
+| 4 | [Start-up, Android 12 and newer](m8-release/04-splash-new.png) | The icon on teal, with the SAHAI wordmark at the bottom | AT-124 |
+| 5 | [Start-up, Android 8 to 11](m8-release/05-splash-old.png) | The SAHAI wordmark centred on teal | AT-124 |
+| 6 | [About: Privacy policy row](m8-release/06-about.png) | A Privacy policy row, "What Sahai keeps, and where", above the open-source licences; the logo is icon B | AT-122 |
+| 7 | [Privacy policy, full text in the app](m8-release/07-privacy.png) | The whole policy, readable offline, with its web address | AT-122, AT-123 |
+| 8 | [Play feature graphic (1024 x 500)](m8-release/08-feature-graphic.png) | The wordmark, "One next step at a time.", "Offline. Private. No account." and a sketch of the Summary | AT-124 |
+| 9 | [Play screenshots and captions](m8-release/09-screenshots.png) | Five screenshots in order, each with a caption | AT-124 |
+| 10 | [Store listing text](m8-release/10-listing-text.png) | Name, short description (66 characters), an outline of the full description, category and listing details | AT-122, AT-124 |
+
+AT-121 (testers can install) and AT-123 (Data safety) have no frame of their own: they happen in Play Console, not in the app.
+
+### Choices approved with these wireframes
+
+The owner approved these on 2026-12-03, with the answers recorded on #59 to #62. They sit inside PRD 16's M8 row ("App icon, store listing, privacy policy, Data safety form") and AT-121 to AT-124, so there's no PRD edit.
+
+- **Icon:** option B, the S in a tick circle. It ties the brand's S to the app's one action, ticking off the next step. It ships as an adaptive icon with vector layers and a monochrome layer for themed icons. `minSdk` is 26, so every phone uses the adaptive icon; Play also needs a 512 px PNG of it for the listing.
+- **Start-up screen:** hand-written Android XML, with no new package. On Android 12 and newer, the system splash shows icon B on teal, with the wordmark as the branding image at the bottom. On Android 8 to 11, the launch background is teal with the wordmark centred.
+- **About:** a Privacy policy row above the open-source licences opens the full policy inside the app, so it works offline. The page shows the web address too.
+- **Privacy policy:** the same text in the app and on GitHub Pages, at `finusam.github.io/SAHAI/privacy`. It says what Sahai stores, that nothing leaves the phone except Android's own backup to the user's Google account, what Send feedback does, how reminders work, and how to remove the data. Its date is the 0.8.0 release date.
+- **Contact in the policy:** the owner decided on 2026-12-03 that the policy gives the feedback email address. That is an exception to the M7 choice that the address isn't repeated in the docs (plan 0009, decision 9), for the privacy policy only. The hosted page has it as text; the in-app page takes it from the one constant in the code.
+- **Feature graphic:** the wordmark, "One next step at a time." and "Offline. Private. No account." on off-white, with a sketch of the Summary.
+- **Screenshots:** five, in the order of frame 9, each with its caption. They are real screens of the 0.8.0 release build, taken on the spare Samsung with made-up sample data, never the owner's own.
+- **Listing text:** the name "Sahai"; the short description "Only the next step of each project. Offline, private, no account."; a full description following frame 10's outline; category Productivity; no ads and no in-app purchases.
+- **No tagline in the listing:** the brand files' "AI assistant | Voices & organizes" isn't used. Version 1 has no AI or voice, and Play doesn't allow a listing to claim features the app doesn't have. It can come back with Phase 2.
