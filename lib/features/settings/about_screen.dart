@@ -45,57 +45,62 @@ class AboutScreen extends ConsumerWidget {
     );
     return Scaffold(
       appBar: AppBar(title: const Text(Strings.aboutSahai)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        children: [
-          Row(
-            children: [
-              const ExcludeSemantics(child: SahaiIcon()),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(Strings.appName, style: theme.textTheme.titleLarge),
-                    if (version != null)
-                      Text(
-                        Strings.versionLine(version),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+      // The list sets its own padding, which drops Flutter's automatic room
+      // for the navigation bar, so SafeArea puts it back.
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: [
+            Row(
+              children: [
+                const ExcludeSemantics(child: SahaiIcon()),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(Strings.appName, style: theme.textTheme.titleLarge),
+                      if (version != null)
+                        Text(
+                          Strings.versionLine(version),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          section(Strings.yourData),
-          const Text(Strings.yourDataBody),
-          section(Strings.whatsComing),
-          Text(Strings.nextHeading, style: bold),
-          bullets(Strings.comingNext),
-          const SizedBox(height: 12),
-          Text(Strings.laterHeading, style: bold),
-          bullets(Strings.comingLater),
-          section(Strings.moreHeading),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text(Strings.privacyPolicy),
-            subtitle: const Text(Strings.privacyPolicyHint),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(Routes.privacy),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text(Strings.licences),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => showLicensePage(
-              context: context,
-              applicationName: Strings.appName,
-              applicationVersion: version,
+              ],
             ),
-          ),
-        ],
+            section(Strings.yourData),
+            const Text(Strings.yourDataBody),
+            section(Strings.whatsComing),
+            Text(Strings.nextHeading, style: bold),
+            bullets(Strings.comingNext),
+            const SizedBox(height: 12),
+            Text(Strings.laterHeading, style: bold),
+            bullets(Strings.comingLater),
+            section(Strings.moreHeading),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(Strings.privacyPolicy),
+              subtitle: const Text(Strings.privacyPolicyHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(Routes.privacy),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(Strings.licences),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: Strings.appName,
+                applicationVersion: version,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

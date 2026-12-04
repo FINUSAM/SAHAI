@@ -37,29 +37,34 @@ class PrivacyScreen extends StatelessWidget {
           );
     return Scaffold(
       appBar: AppBar(title: const Text(Strings.privacyPolicy)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          Text(
-            Strings.privacyUpdated,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+      // The list sets its own padding, which drops Flutter's automatic room
+      // for the navigation bar, so SafeArea puts it back.
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          children: [
+            Text(
+              Strings.privacyUpdated,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            Strings.privacySummary,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w700,
+            const SizedBox(height: 12),
+            Text(
+              Strings.privacySummary,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          for (final (title, body) in Strings.privacySections) ...[
-            section(title),
-            lines(body),
+            for (final (title, body) in Strings.privacySections) ...[
+              section(title),
+              lines(body),
+            ],
+            section(Strings.privacyContactHeading),
+            Text(Strings.privacyContact(feedbackAddress)),
           ],
-          section(Strings.privacyContactHeading),
-          Text(Strings.privacyContact(feedbackAddress)),
-        ],
+        ),
       ),
     );
   }

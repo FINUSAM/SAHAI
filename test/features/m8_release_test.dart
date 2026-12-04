@@ -97,6 +97,33 @@ void main() {
     expect(find.text(Strings.privacyContactHeading), findsOneWidget);
   });
 
+  testSahai('the last line of About and the privacy policy clears the '
+      "phone's navigation bar", (tester) async {
+    // A gesture or button bar at the bottom, as on the Samsung A15.
+    tester.view.padding = const FakeViewPadding(bottom: 144);
+    addTearDown(tester.view.resetPadding);
+    Future<void> expectClear(Finder last) async {
+      // pumpSahai sets the phone's size, so measure after it.
+      final ratio = tester.view.devicePixelRatio;
+      final bar = tester.view.padding.bottom / ratio;
+      final screen = tester.view.physicalSize.height / ratio;
+      await tester.scrollUntilVisible(
+        last,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      // Scrolled as far as it goes, the last line must end above the bar.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(screen - bar));
+    }
+
+    await openAbout(tester, textScale: largest);
+    await expectClear(find.text(Strings.licences));
+    await openPrivacy(tester);
+    await expectClear(find.text(Strings.privacyContact(feedbackAddress)));
+  });
+
   testSahai('the privacy policy works at the largest font, with labelled '
       'buttons and nothing cut off', (tester) async {
     await openAbout(tester, textScale: largest);

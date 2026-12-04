@@ -87,6 +87,7 @@ Also:
 ## Changes to the plan
 
 - 2026-12-04 (PR 1, within the approved checklist): the wordmark (step 7) is drawn by hand as round-capped strokes rather than traced, because no tracing tool is installed and installing one would need the owner's approval; the letters are simple strokes. The owner was sent a picture of it next to `logo.png`. No phone was connected when PR 1 was opened, so the release build's check on the spare Samsung (screenshots of About, the privacy page, the icon and the start-up screen) is added to the PR once one is.
+- 2026-12-04 (PR 1, within the approved checklist): the release build on the spare Samsung A15 (Android 16) showed two faults, each fixed with a test that failed first. The Android 12+ splash stretched the wordmark to fill its 200 x 80 dp branding box, so `splash_branding.xml` pads it to exactly that size. About and the privacy page set their own list padding, which left the privacy page's last line under the navigation bar, so both lists now sit in a `SafeArea`. After the fixes the Samsung shows icon B in the app drawer, the splash with an unstretched wordmark, About with icon B and the Privacy policy row, and the whole policy. The Android 8 to 11 start-up screen hasn't been seen on a phone: both test phones run Android 16.
 
 ## Notes for whoever picks this up
 

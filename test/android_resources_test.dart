@@ -44,9 +44,19 @@ void main() {
       );
       expect(
         styles,
-        contains('android:windowSplashScreenBrandingImage">@drawable/wordmark'),
+        contains(
+          'android:windowSplashScreenBrandingImage">@drawable/splash_branding',
+        ),
       );
     }
+    // Android stretches the branding image to 200 x 80 dp, so the wordmark
+    // (174.4 x 40 dp) sits inside padding that makes up exactly that size.
+    final branding = read('drawable/splash_branding.xml');
+    expect(branding, contains('@drawable/wordmark'));
+    expect(branding, contains('android:insetLeft="12.8dp"'));
+    expect(branding, contains('android:insetRight="12.8dp"'));
+    expect(branding, contains('android:insetTop="20dp"'));
+    expect(branding, contains('android:insetBottom="20dp"'));
     for (final folder in ['drawable', 'drawable-v21']) {
       final background = read('$folder/launch_background.xml');
       expect(background, contains('@color/ic_launcher_background'));
