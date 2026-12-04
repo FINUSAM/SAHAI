@@ -317,6 +317,8 @@ Each permission still needs the owner's approval when it's added, as with packag
 
 - The upload keystore and `key.properties` stay off the repo (already in `.gitignore`). Play App Signing holds the app signing key.
 - Builds are Android App Bundles (`.aab`). `versionName` follows the milestone tag; `versionCode` increases with every upload.
+- Built in M8 ([decision record 0010](../decisions/0010-release-signing-and-tag-workflow.md)): `build.gradle.kts` signs release builds with the upload key from `key.properties` or the `SAHAI_UPLOAD_*` environment variables, and otherwise keeps the debug key. A `v*` tag runs `.github/workflows/release.yml`, which builds, checks and attaches the signed `.aab` and `.apk` to a GitHub Release; the owner uploads the `.aab` by hand.
+- The owner's OnePlus stays on debug-signed builds from the owner's PC, which has no `key.properties`, because a differently signed build can only replace it by uninstalling, which deletes its data. On-phone testing happens on the spare Samsung.
 
 ---
 
@@ -357,6 +359,7 @@ Notes:
 - A private repo on GitHub Free gets 2,000 Actions minutes a month. A run should take about 6–10 minutes.
 - Integration tests on an emulator are a separate, manually started workflow, so they don't use up the minutes.
 - Signed release builds stay manual until M8. Keys never go into CI before then.
+- From M8, signed builds come only from the separate tag workflow (`release.yml`). PR CI stays debug-signed and never sees the signing secrets.
 
 ---
 

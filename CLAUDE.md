@@ -58,6 +58,7 @@ Milestones: M1 Foundations, M2 Core loop, M3 Set aside, M4 Recurring items, M5 G
 - All tests must pass before committing. Never delete, skip or weaken a test to make it pass without the owner's approval.
 - Run the on-phone suite only as `flutter test integration_test --no-uninstall`, and only after warning the owner. Without the flag it uninstalls the app and deletes the data on the phone. The test build replaces the installed app, so reinstall the release build afterwards with `adb install -r`, never `flutter install`.
 - Never run `flutter drive` on the owner's phone: it uninstalls the app when it stops, deleting the data.
+- Never run the on-phone suite on a phone whose Sahai was signed with a different key (a Play or upload-signed build). Flutter uninstalls the app when its install fails, even with `--no-uninstall`. On-phone testing happens on the spare Samsung; the owner's OnePlus stays on debug-signed builds from the owner's PC (decision record 0010).
 
 ### Code quality
 - Official Dart and Flutter style. `flutter analyze` and `dart format` must be clean, with no new warnings.

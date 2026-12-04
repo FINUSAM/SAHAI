@@ -1,6 +1,6 @@
 # M8 Release prep
 
-- **Status:** In progress (PR 1 open)
+- **Status:** In progress (PR 1 merged, PR 2 open)
 - **Approved by:** FINUSAM on 2026-12-03 (the planning checklist, the owner's answers and the wireframes); each PR's steps by the owner's "Proceed"
 - **Branches / PRs:** plan and wireframes `docs/m8-plan`; PR 1 `feat/m8-icon-splash-privacy` (#59, About part of #60); PR 2 `chore/m8-release-signing` (#61); PR 3 `docs/m8-play-listing` (#60, rest of #59); close-out; release (#63)
 - **PRD sections:** 2, 3, 13, 16
@@ -48,7 +48,7 @@ Also:
 4. [x] No PRD edit needed (see above)
 5. [x] This plan. Correct #59 to #63 to match it
 
-**PR 1: icon, start-up screen, About and privacy page** (`feat/m8-icon-splash-privacy`, #59 and #60)
+**PR 1: icon, start-up screen, About and privacy page** (`feat/m8-icon-splash-privacy`, #59 and #60, merged as #115)
 
 6. [x] Icon B as adaptive-icon vector layers: `ic_launcher_foreground.xml` (circle and S), the teal background in `colors.xml`, and a `monochrome` layer in `mipmap-anydpi-v26/ic_launcher.xml`. `minSdk` is 26, so the old `mipmap-*dpi/ic_launcher.png` files are never used: replace them with renders of B rather than delete them, so nothing changes if `minSdk` ever drops. The notification icon (`ic_stat_sahai`) stays as it is
 7. [x] The wordmark as a vector drawable, traced from `brand/logo.png` without the tagline or paper texture. Shown to the owner as a picture before it goes into the PR (drawn by hand instead of traced: see Changes to the plan, 2026-12-04)
@@ -60,11 +60,11 @@ Also:
 
 **PR 2: signing and the tag workflow** (`chore/m8-release-signing`, #61)
 
-13. [ ] Owner, before the PR: decide how the OnePlus moves to the new signing key (see the note below). Nothing in this PR is installed on the OnePlus until that's decided
-14. [ ] `android/app/build.gradle.kts`: a `release` signing config read from `key.properties` locally, or from environment variables in CI. When neither exists (a contributor's machine, PR CI), release builds keep using the debug key, so `flutter build apk` and CI keep working. `key.properties`, `*.jks` and `*.keystore` are already in `.gitignore`
-15. [ ] `.github/workflows/release.yml`, run on `v*` tags only: the same Flutter and Java setup as CI, then analyze and test, decode the keystore from a secret into the runner's temp folder, `flutter build appbundle` and `flutter build apk`, check the bundle is signed with the upload key, and create a GitHub Release with the `.aab` and `.apk` using `gh`. Write permission only for that job. The keystore and passwords never reach the log or the build outputs. PR CI (`ci.yml`) is unchanged
-16. [ ] Decision record 0010: upload key with Play App Signing, the tag workflow, hand upload, where the key lives and how it's backed up, and what happens if it's lost (Play's upload key reset)
-17. [ ] Tech plan (signing and release, CI), `CONTRIBUTING.md` (how a release is cut), `README.md`, `CHANGELOG.md`, this plan; open PR 2
+13. [x] Owner, before the PR: decide how the OnePlus moves to the new signing key (see the note below). Nothing in this PR is installed on the OnePlus until that's decided
+14. [x] `android/app/build.gradle.kts`: a `release` signing config read from `key.properties` locally, or from environment variables in CI. When neither exists (a contributor's machine, PR CI), release builds keep using the debug key, so `flutter build apk` and CI keep working. `key.properties`, `*.jks` and `*.keystore` are already in `.gitignore`
+15. [x] `.github/workflows/release.yml`, run on `v*` tags only: the same Flutter and Java setup as CI, then analyze and test, decode the keystore from a secret into the runner's temp folder, `flutter build appbundle` and `flutter build apk`, check the bundle is signed with the upload key, and create a GitHub Release with the `.aab` and `.apk` using `gh`. Write permission only for that job. The keystore and passwords never reach the log or the build outputs. PR CI (`ci.yml`) is unchanged
+16. [x] Decision record 0010: upload key with Play App Signing, the tag workflow, hand upload, where the key lives and how it's backed up, and what happens if it's lost (Play's upload key reset)
+17. [x] Tech plan (signing and release, CI), `CONTRIBUTING.md` (how a release is cut), `README.md`, `CHANGELOG.md`, this plan; open PR 2
 18. [ ] Owner: create the upload keystore with `keytool` on the PC (Claude gives the command; the owner types the passwords), keep two copies off the repo, and add the four repository secrets. Claude never sees the keystore or the passwords
 19. [ ] Try the workflow on a throwaway tag (`v0.8.0-rc1`), check its Release, then delete that tag and Release with the owner's approval
 
@@ -89,10 +89,12 @@ Also:
 - 2026-12-04 (PR 1, within the approved checklist): the wordmark (step 7) is drawn by hand as round-capped strokes rather than traced, because no tracing tool is installed and installing one would need the owner's approval; the letters are simple strokes. The owner was sent a picture of it next to `logo.png`. No phone was connected when PR 1 was opened, so the release build's check on the spare Samsung (screenshots of About, the privacy page, the icon and the start-up screen) is added to the PR once one is.
 - 2026-12-04 (PR 1, within the approved checklist): the release build on the spare Samsung A15 (Android 16) showed two faults, each fixed with a test that failed first. The Android 12+ splash stretched the wordmark to fill its 200 x 80 dp branding box, so `splash_branding.xml` pads it to exactly that size. About and the privacy page set their own list padding, which left the privacy page's last line under the navigation bar, so both lists now sit in a `SafeArea`. After the fixes the Samsung shows icon B in the app drawer, the splash with an unstretched wordmark, About with icon B and the Privacy policy row, and the whole policy. The Android 8 to 11 start-up screen hasn't been seen on a phone: both test phones run Android 16.
 - 2026-12-04 (PR 1, owner approved the added steps): the onboarding Welcome screen (M7 frame 1) still showed the old teal "S" square, so it now shows icon B at 64 dp like About, with a widget test that failed first. Checked by that test only, not reinstalled on the Samsung.
+- 2026-12-04 (step 13, owner): leave the OnePlus as it is. It stays on debug-signed builds from the owner's PC, which gets no `key.properties`, and on-phone testing happens on the spare Samsung from now on. Recorded in decision record 0010.
+- 2026-12-04 (PR 2, approved with the PR 2 checklist): reading the Flutter tool's source showed it uninstalls the app when an install fails, even with `--no-uninstall`, so `CLAUDE.md` and the README gain a rule: never run the on-phone suite over a build signed with a different key. The release workflow also accepts a pre-release tag (`v0.8.0-rc1`) on `dev` as a GitHub pre-release, so step 19 can run before the release, while a release tag must be on `main` and match `pubspec.yaml`. Checked on the PC: a build with no key is debug-signed, a build with a throwaway key (deleted afterwards) signs the `.aab` and `.apk` with it and passes the workflow's signature check, and a keystore without its passwords fails the build.
 
 ## Notes for whoever picks this up
 
-- **Moving the owner's phone to the new signing key can lose data.** The OnePlus runs 0.7.0 signed with the PC's debug key. A build signed with the upload key, or by Google through Play App Signing, can't be installed over it: Android requires uninstalling first, which deletes the data on the phone. Restoring from Google backup is unlikely to help, because Android normally restores a backup only into an app signed with the same key (not yet checked). Sahai has no export until Phase 2. Options to bring to the owner at step 13 include: keep the debug-signed build on the OnePlus for now and test the Play build on the Samsung; or add a small one-time export and import before switching. Never install a differently signed build on the OnePlus as a surprise.
+- **Moving the owner's phone to the new signing key can lose data** (settled at step 13: the OnePlus stays on debug-signed builds; see decision record 0010). The OnePlus runs 0.7.0 signed with the PC's debug key. A build signed with the upload key, or by Google through Play App Signing, can't be installed over it: Android requires uninstalling first, which deletes the data on the phone. Restoring from Google backup is unlikely to help, because Android normally restores a backup only into an app signed with the same key (not yet checked). Sahai has no export until Phase 2. Options to bring to the owner at step 13 include: keep the debug-signed build on the OnePlus for now and test the Play build on the Samsung; or add a small one-time export and import before switching. Never install a differently signed build on the OnePlus as a surprise.
 - **The upload key must never be lost or committed.** Losing it isn't fatal with Play App Signing (Google can reset the upload key), but it costs days. Keep it and its passwords in two places off the repo.
 - **The listing must not promise what v1 doesn't do.** No AI, voice or sync claims. The Data safety answers must match the manifest exactly: if a permission or package changes later, they change too.
 - **The 12-tester rule** means a public release is at least 14 days after the closed test starts with 12 opted-in testers. Line them up early (#62).
