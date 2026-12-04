@@ -7,7 +7,7 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../data/settings.dart';
 import '../../engine/node_type.dart';
-import '../../shared/brand.dart';
+import '../../shared/sahai_icon.dart';
 import '../../shared/strings.dart';
 import '../../shared/time.dart';
 import '../explorer/action_feedback.dart';
@@ -435,24 +435,7 @@ class _Welcome extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 48),
-        ExcludeSemantics(
-          child: Container(
-            width: 64,
-            height: 64,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Brand.teal,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Text(
-              'S',
-              style: theme.textTheme.headlineMedium?.copyWith(
-                color: Brand.paper,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
+        const ExcludeSemantics(child: SahaiIcon(size: 64)),
         const SizedBox(height: 24),
         Semantics(
           header: true,

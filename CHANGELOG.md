@@ -15,7 +15,8 @@ followed by v1.0.0 for the public release.
   row, the in-app privacy policy, and the Play feature graphic, screenshots and listing text;
   the choices made with them; the M8 plan in `docs/plans/0010-m8-release.md`.
 - The final app icon (M8 frame 1): the S inside the tick circle, off-white on teal, with the
-  same shapes as the themed-icon layer. About shows it as the app's logo.
+  same shapes as the themed-icon layer. About and the onboarding Welcome screen show it as the
+  app's logo.
 - Branded start-up screens (M8 frames 4 and 5): icon B on teal with the SAHAI wordmark at the
   bottom on Android 12 and newer, and the wordmark centred on teal on Android 8 to 11, in light
   and dark mode. The wordmark is a vector drawn by hand to match the brand logo.
