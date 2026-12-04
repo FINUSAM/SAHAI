@@ -126,7 +126,12 @@ The owner releases at the end of each milestone:
 | M8 Release prep | v0.8.0 |
 | Public release | v1.0.0 |
 
-5. Close the release issue and the milestone by hand. A release PR goes into `main`, so `Closes` does nothing there.
+5. From v0.8.0, the tag starts the **Release** workflow (`.github/workflows/release.yml`, [decision record 0010](docs/decisions/0010-release-signing-and-tag-workflow.md)). It checks that the tag matches the version in `pubspec.yaml` and is on `main`, runs analyze and the tests, builds the `.aab` and `.apk` signed with the upload key, checks neither is debug-signed or asks for network access, and attaches both to a GitHub Release. Download the `.aab` from that Release and upload it to Play Console by hand. The `.apk` is for checks on the spare Samsung; never install it on the owner's OnePlus, which stays on debug-signed builds from the owner's PC.
+6. Close the release issue and the milestone by hand. A release PR goes into `main`, so `Closes` does nothing there.
+
+To try the workflow without releasing, push a pre-release tag such as `v0.8.0-rc1`. It may be on `dev`, and becomes a GitHub pre-release. Delete the tag and its Release afterwards.
+
+**Signing keys.** The upload keystore and its passwords live only in the four repository secrets (`UPLOAD_KEYSTORE_BASE64`, `UPLOAD_STORE_PASSWORD`, `UPLOAD_KEY_ALIAS`, `UPLOAD_KEY_PASSWORD`) and in the owner's two offline copies. To sign on a PC instead, put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in `android/key.properties` (ignored by git), but not on the owner's PC: its builds must stay debug-signed to keep installing over the OnePlus. Without a key, release builds use the debug key, so PR CI and contributors' builds work as before.
 
 ## Working with Claude Code
 

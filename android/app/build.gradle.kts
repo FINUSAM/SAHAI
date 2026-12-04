@@ -1,8 +1,32 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Release builds are signed with the upload key (decision record 0010): from
+// android/key.properties on a PC, or from SAHAI_UPLOAD_* environment variables
+// in the release workflow. Neither exists in PR CI or on a contributor's
+// machine, so release builds there keep the debug key and still build. The
+// owner's PC has no key.properties on purpose: its builds must stay
+// debug-signed so they keep installing over the OnePlus without an uninstall.
+val keyProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun uploadSetting(property: String, environment: String): String? =
+    keyProperties.getProperty(property) ?: System.getenv(environment)
+
+val uploadStoreFile = uploadSetting("storeFile", "SAHAI_UPLOAD_STORE_FILE")
+
+// Once a keystore is named, a missing password is an error rather than a quiet
+// fallback to the debug key, so a tagged release can't ship debug-signed.
+fun requiredUploadSetting(property: String, environment: String): String =
+    uploadSetting(property, environment)
+        ?: error("Upload signing: $property (or $environment) is missing.")
 
 android {
     namespace = "com.finusam.sahai"
@@ -31,11 +55,26 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (uploadStoreFile != null) {
+            create("upload") {
+                storeFile = file(uploadStoreFile)
+                storePassword =
+                    requiredUploadSetting("storePassword", "SAHAI_UPLOAD_STORE_PASSWORD")
+                keyAlias = requiredUploadSetting("keyAlias", "SAHAI_UPLOAD_KEY_ALIAS")
+                keyPassword = requiredUploadSetting("keyPassword", "SAHAI_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Debug keys until M8 adds upload signing; release builds are never
-            // published before then.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig =
+                if (uploadStoreFile != null) {
+                    signingConfigs.getByName("upload")
+                } else {
+                    signingConfigs.getByName("debug")
+                }
         }
     }
 }

@@ -23,6 +23,14 @@ followed by v1.0.0 for the public release.
 - A Privacy policy row in About (M8 frames 6 and 7, AT-122) that opens the full policy inside
   the app, readable offline: what Sahai stores, that nothing leaves the phone except Android's
   own backup, what Send feedback does, and how to remove the data.
+- Release signing and a Release workflow (M8, #61, decision record 0010): a `v*` tag checks the
+  version and branch, runs analyze and the tests, builds the `.aab` and `.apk` signed with the
+  upload key from the repository secrets, refuses a debug-signed or network-enabled build, and
+  attaches both to a GitHub Release for a hand upload to Play. Without an upload key, release
+  builds keep the debug key, so PR CI and local builds are unchanged.
+- A rule in `CLAUDE.md` and the README: never run the on-phone tests over a build signed with a
+  different key, because Flutter uninstalls the app when its install fails. On-phone testing
+  moves to the spare Samsung, and the owner's OnePlus stays on debug-signed builds.
 
 ### Changed
 - Version 0.8.0+8.
