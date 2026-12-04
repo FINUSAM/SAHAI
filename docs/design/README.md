@@ -25,11 +25,13 @@ The owner's logo files are in [`brand/`](brand/): the "SAHAI" wordmark (`logo.pn
 | | Value | Used by |
 |---|---|---|
 | Teal | `#0F6469` | App theme seed (`lib/shared/brand.dart`), icon background (`res/values/colors.xml`) |
-| Off-white | `#F5F2ED` | Icon S (`res/drawable/ic_launcher_foreground.xml`), logo background |
+| Off-white | `#F5F2ED` | Icon B's circle and S (`res/drawable/ic_launcher_foreground.xml`), the wordmark (`res/drawable/wordmark.xml`), logo background |
 
 **Launcher icon (2026-11-04, placeholder):** an S monogram, off-white on teal, drawn by hand as a vector path in the same rounded spirit as the wordmark. It ships as an adaptive icon (`res/mipmap-anydpi-v26/ic_launcher.xml`) with the S reused as the monochrome layer for Android 13 themed icons, plus the five `mipmap-*dpi/ic_launcher.png` fallbacks rendered from the same shape. The wordmark itself is not used as the icon: five letters are unreadable at home-screen size. The wordmark is kept for the splash screen, README and store listing in M8, when the icon gets its final design with the real typeface.
 
-**Launcher icon (2026-12-03, final):** the owner chose option B from the M8 frames: the S inside the tick circle from the Summary cards, off-white on teal, with the same shapes as the monochrome layer. It replaces the placeholder in M8 PR 1. See [M8 Release prep](#m8-release-prep).
+**Launcher icon (2026-12-03, final):** the owner chose option B from the M8 frames: the S inside the tick circle from the Summary cards, off-white on teal, with the same shapes as the monochrome layer. It replaced the placeholder in M8 PR 1: the adaptive icon's foreground and monochrome layers, the five unused `mipmap-*dpi` PNGs rendered from it, and About's logo (`lib/shared/sahai_icon.dart`). See [M8 Release prep](#m8-release-prep).
+
+**Wordmark (2026-12-04):** SAHAI drawn by hand as round-capped strokes to match `logo.png` (`res/drawable/wordmark.xml`), so no font ships with the app. It is the branding image on the Android 12+ start-up screen and is centred on teal on Android 8 to 11. No tracing tool was used: none is installed, and the letters are simple strokes.
 
 ## M1 Explorer
 

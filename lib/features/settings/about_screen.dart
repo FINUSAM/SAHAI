@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
-import '../../shared/brand.dart';
+import '../../app/router.dart';
+import '../../shared/sahai_icon.dart';
 import '../../shared/strings.dart';
 
-/// About Sahai (PRD 8.6, M7 frame 15): the version, where the data lives,
-/// what's coming in plain words, and the open-source licences. The privacy
-/// policy link comes in M8 (AT-122).
+/// About Sahai (PRD 8.6, M7 frame 15, M8 frame 6): the version, where the
+/// data lives, what's coming in plain words, the privacy policy (AT-122) and
+/// the open-source licences.
 class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
 
@@ -48,24 +50,7 @@ class AboutScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              ExcludeSemantics(
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Brand.teal,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    'S',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: Brand.paper,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
+              const ExcludeSemantics(child: SahaiIcon()),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -93,6 +78,13 @@ class AboutScreen extends ConsumerWidget {
           Text(Strings.laterHeading, style: bold),
           bullets(Strings.comingLater),
           section(Strings.moreHeading),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text(Strings.privacyPolicy),
+            subtitle: const Text(Strings.privacyPolicyHint),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Routes.privacy),
+          ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text(Strings.licences),
