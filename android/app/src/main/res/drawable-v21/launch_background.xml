@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
+<!-- Start-up screen while Flutter loads (M8 frame 5): the SAHAI wordmark
+     centred on the brand teal, the same in light and dark mode. On
+     Android 12 and newer the system splash in values-v31 shows first. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="?android:colorBackground" />
-
-    <!-- You can insert your own image assets here -->
-    <!-- <item>
-        <bitmap
-            android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+    <item android:drawable="@color/ic_launcher_background" />
+    <item
+        android:drawable="@drawable/wordmark"
+        android:gravity="center" />
 </layer-list>

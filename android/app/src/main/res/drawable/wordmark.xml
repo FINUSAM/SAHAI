@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The SAHAI wordmark in off-white, for the start-up screens (M8 frames 4
+     and 5). Drawn by hand as round-capped strokes to match the letters of
+     docs/design/brand/logo.png, so no font file ships with the app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="174.4dp"
+    android:height="40dp"
+    android:viewportWidth="436"
+    android:viewportHeight="100">
+    <path
+        android:pathData="M66,20 C61,10 51,6 39,6 C22,6 10,15 10,29 C10,58 70,44 70,71 C70,86 57,94 40,94 C25,94 12,87 7,76
+            M94,94 L139,6 L184,94 M108,66 L170,66
+            M214,6 L214,94 M286,6 L286,94 M214,50 L286,50
+            M312,94 L357,6 L402,94 M326,66 L388,66
+            M430,6 L430,94"
+        android:strokeColor="#F5F2ED"
+        android:strokeWidth="12"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

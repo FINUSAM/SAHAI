@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android 12+ splash stretches its branding image to 200 x 80 dp. The
+     wordmark is 174.4 x 40 dp, so this padding makes up exactly that size
+     and the letters keep their shape (seen stretched on the Samsung A15). -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/wordmark"
+    android:insetLeft="12.8dp"
+    android:insetRight="12.8dp"
+    android:insetTop="20dp"
+    android:insetBottom="20dp" />

@@ -15,6 +15,7 @@ import '../features/groups/groups_screen.dart';
 import '../features/set_aside/set_aside_screen.dart';
 import '../features/settings/about_screen.dart';
 import '../features/settings/presets_screen.dart';
+import '../features/settings/privacy_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/summary/summary_screen.dart';
 import 'home_shell.dart';
@@ -29,6 +30,7 @@ abstract final class Routes {
   static const onboarding = '/onboarding';
   static const presets = '/settings/presets';
   static const about = '/settings/about';
+  static const privacy = '/settings/about/privacy';
   static const groups = '/settings/groups';
   static const newGroup = '/settings/groups/new';
   static String editGroup(String id) => '/settings/groups/$id';
@@ -111,6 +113,11 @@ GoRouter buildRouter({bool onboarding = false}) {
         path: Routes.about,
         parentNavigatorKey: rootKey,
         builder: (context, state) => const AboutScreen(),
+      ),
+      GoRoute(
+        path: Routes.privacy,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const PrivacyScreen(),
       ),
       GoRoute(
         path: Routes.presets,

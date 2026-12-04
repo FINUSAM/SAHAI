@@ -1,6 +1,6 @@
 # M8 Release prep
 
-- **Status:** In progress
+- **Status:** In progress (PR 1 open)
 - **Approved by:** FINUSAM on 2026-12-03 (the planning checklist, the owner's answers and the wireframes); each PR's steps by the owner's "Proceed"
 - **Branches / PRs:** plan and wireframes `docs/m8-plan`; PR 1 `feat/m8-icon-splash-privacy` (#59, About part of #60); PR 2 `chore/m8-release-signing` (#61); PR 3 `docs/m8-play-listing` (#60, rest of #59); close-out; release (#63)
 - **PRD sections:** 2, 3, 13, 16
@@ -50,13 +50,13 @@ Also:
 
 **PR 1: icon, start-up screen, About and privacy page** (`feat/m8-icon-splash-privacy`, #59 and #60)
 
-6. [ ] Icon B as adaptive-icon vector layers: `ic_launcher_foreground.xml` (circle and S), the teal background in `colors.xml`, and a `monochrome` layer in `mipmap-anydpi-v26/ic_launcher.xml`. `minSdk` is 26, so the old `mipmap-*dpi/ic_launcher.png` files are never used: replace them with renders of B rather than delete them, so nothing changes if `minSdk` ever drops. The notification icon (`ic_stat_sahai`) stays as it is
-7. [ ] The wordmark as a vector drawable, traced from `brand/logo.png` without the tagline or paper texture. Shown to the owner as a picture before it goes into the PR
-8. [ ] Start-up screen (frames 4 and 5): `values-v31/styles.xml` sets `windowSplashScreenBackground` to teal, `windowSplashScreenAnimatedIcon` to icon B and `windowSplashScreenBrandingImage` to the wordmark; `launch_background.xml` for Android 8 to 11 draws the wordmark centred on teal. Same for the night theme, so dark mode doesn't flash white
-9. [ ] About (frame 6): a Privacy policy row, "What Sahai keeps, and where", above Open-source licences
-10. [ ] Privacy page (frame 7): the full text, with the date of the 0.8.0 release, the web address, and the feedback address from the existing constant. Text only, no web view and no link that opens a browser, so the app stays fully offline
-11. [ ] Tests: widget tests for the About row and the privacy page (opens, scrolls, every section present, shows the address constant, works at the largest font and passes the accessibility checks); `AT-122 About links the privacy policy`. The icon and start-up screen are checked on the phones (AT-124)
-12. [ ] Version 0.8.0+8; `flutter analyze`, `dart format`, `flutter test` clean and the APK builds; `README.md`, `CHANGELOG.md`, design README and this plan; tick #59 and #60's tasks that are done; open PR 1 listing the phone checks
+6. [x] Icon B as adaptive-icon vector layers: `ic_launcher_foreground.xml` (circle and S), the teal background in `colors.xml`, and a `monochrome` layer in `mipmap-anydpi-v26/ic_launcher.xml`. `minSdk` is 26, so the old `mipmap-*dpi/ic_launcher.png` files are never used: replace them with renders of B rather than delete them, so nothing changes if `minSdk` ever drops. The notification icon (`ic_stat_sahai`) stays as it is
+7. [x] The wordmark as a vector drawable, traced from `brand/logo.png` without the tagline or paper texture. Shown to the owner as a picture before it goes into the PR (drawn by hand instead of traced: see Changes to the plan, 2026-12-04)
+8. [x] Start-up screen (frames 4 and 5): `values-v31/styles.xml` sets `windowSplashScreenBackground` to teal, `windowSplashScreenAnimatedIcon` to icon B and `windowSplashScreenBrandingImage` to the wordmark; `launch_background.xml` for Android 8 to 11 draws the wordmark centred on teal. Same for the night theme, so dark mode doesn't flash white
+9. [x] About (frame 6): a Privacy policy row, "What Sahai keeps, and where", above Open-source licences
+10. [x] Privacy page (frame 7): the full text, with the date of the 0.8.0 release, the web address, and the feedback address from the existing constant. Text only, no web view and no link that opens a browser, so the app stays fully offline
+11. [x] Tests: widget tests for the About row and the privacy page (opens, scrolls, every section present, shows the address constant, works at the largest font and passes the accessibility checks); `AT-122 About links the privacy policy`. The icon and start-up screen are checked on the phones (AT-124)
+12. [x] Version 0.8.0+8; `flutter analyze`, `dart format`, `flutter test` clean and the APK builds; `README.md`, `CHANGELOG.md`, design README and this plan; tick #59 and #60's tasks that are done; open PR 1 listing the phone checks
 
 **PR 2: signing and the tag workflow** (`chore/m8-release-signing`, #61)
 
@@ -86,7 +86,9 @@ Also:
 
 ## Changes to the plan
 
-None yet.
+- 2026-12-04 (PR 1, within the approved checklist): the wordmark (step 7) is drawn by hand as round-capped strokes rather than traced, because no tracing tool is installed and installing one would need the owner's approval; the letters are simple strokes. The owner was sent a picture of it next to `logo.png`. No phone was connected when PR 1 was opened, so the release build's check on the spare Samsung (screenshots of About, the privacy page, the icon and the start-up screen) is added to the PR once one is.
+- 2026-12-04 (PR 1, within the approved checklist): the release build on the spare Samsung A15 (Android 16) showed two faults, each fixed with a test that failed first. The Android 12+ splash stretched the wordmark to fill its 200 x 80 dp branding box, so `splash_branding.xml` pads it to exactly that size. About and the privacy page set their own list padding, which left the privacy page's last line under the navigation bar, so both lists now sit in a `SafeArea`. After the fixes the Samsung shows icon B in the app drawer, the splash with an unstretched wordmark, About with icon B and the Privacy policy row, and the whole policy. The Android 8 to 11 start-up screen hasn't been seen on a phone: both test phones run Android 16.
+- 2026-12-04 (PR 1, owner approved the added steps): the onboarding Welcome screen (M7 frame 1) still showed the old teal "S" square, so it now shows icon B at 64 dp like About, with a widget test that failed first. Checked by that test only, not reinstalled on the Samsung.
 
 ## Notes for whoever picks this up
 

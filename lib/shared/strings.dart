@@ -595,6 +595,72 @@ abstract final class Strings {
   static const moreHeading = 'More';
   static const licences = 'Open-source licences';
 
+  // Privacy policy (M8 frames 6 and 7, AT-122). The hosted copy on GitHub
+  // Pages carries the same text, so change both together.
+  static const privacyPolicy = 'Privacy policy';
+  static const privacyPolicyHint = 'What Sahai keeps, and where';
+  static const privacyWebAddress = 'finusam.github.io/SAHAI/privacy';
+  static const privacyUpdated =
+      'Version 0.8.0, December 2026. Also at $privacyWebAddress';
+  static const privacySummary =
+      'Sahai keeps what you write on your phone, and sends nothing anywhere.';
+
+  /// Each section's heading and lines. A section with more than one line
+  /// is shown as a list.
+  static const privacySections = <(String, List<String>)>[
+    (
+      'What Sahai stores',
+      [
+        'Your areas, projects, tasks, streams, captures and settings, and a '
+            'log of what you did with them (such as done, set aside or '
+            "skipped), used for the app's own features. All of it is in one "
+            'database on this phone.',
+      ],
+    ),
+    (
+      'What leaves your phone',
+      [
+        "Nothing is sent by Sahai. It has no internet permission, so it can't.",
+        'No account, no analytics, no ads, no crash reports, no tracking.',
+      ],
+    ),
+    (
+      'Android backup',
+      [
+        "If backup is on in your phone's settings, Android copies Sahai's "
+            'data to your own Google account and brings it back on a '
+            'reinstall or a new phone. Google handles that copy under its own '
+            "privacy policy. The developer can't see it.",
+      ],
+    ),
+    (
+      'Send feedback',
+      [
+        'Opens your email app with an empty message. Only what you choose to '
+            'write and send reaches the developer, by email.',
+      ],
+    ),
+    (
+      'Reminders',
+      [
+        'Reminders are scheduled on the phone by Android. Nothing about them '
+            'leaves the phone.',
+      ],
+    ),
+    (
+      'Removing your data',
+      [
+        'Uninstalling Sahai, or clearing its storage, deletes everything on '
+            "the phone. The backup copy can be deleted in your Google account's "
+            'backup settings.',
+      ],
+    ),
+  ];
+  static const privacyContactHeading = 'Changes and contact';
+  static String privacyContact(String address) =>
+      'Any change is posted at the address above with its date. '
+      'Questions: $address';
+
   // Set-aside presets (M7 frames 11 and 12).
   static const presetsIntro =
       'The times offered in Set aside. Tap one to change it.';

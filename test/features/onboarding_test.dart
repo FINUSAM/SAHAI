@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sahai/data/settings.dart';
 import 'package:sahai/engine/node_type.dart';
 import 'package:sahai/engine/time.dart';
+import 'package:sahai/shared/sahai_icon.dart';
 import 'package:sahai/shared/strings.dart';
 
 import '../helpers.dart';
@@ -53,6 +54,13 @@ void main() {
     await pumpFirstRun(tester);
     expect(find.text(Strings.welcomeTitle), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testSahai('Welcome shows icon B as its logo (M8)', (tester) async {
+    await pumpFirstRun(tester);
+    expect(find.byType(SahaiIcon), findsOneWidget);
+    expect(tester.getSize(find.byType(SahaiIcon)), const Size(64, 64));
+    expect(find.text('S'), findsNothing);
   });
 
   testSahai('an install that already has areas opens on the Summary, even '

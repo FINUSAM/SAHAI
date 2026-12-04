@@ -14,6 +14,18 @@ followed by v1.0.0 for the public release.
   options with B (the S in a tick circle) chosen, the start-up screens, About's Privacy policy
   row, the in-app privacy policy, and the Play feature graphic, screenshots and listing text;
   the choices made with them; the M8 plan in `docs/plans/0010-m8-release.md`.
+- The final app icon (M8 frame 1): the S inside the tick circle, off-white on teal, with the
+  same shapes as the themed-icon layer. About and the onboarding Welcome screen show it as the
+  app's logo.
+- Branded start-up screens (M8 frames 4 and 5): icon B on teal with the SAHAI wordmark at the
+  bottom on Android 12 and newer, and the wordmark centred on teal on Android 8 to 11, in light
+  and dark mode. The wordmark is a vector drawn by hand to match the brand logo.
+- A Privacy policy row in About (M8 frames 6 and 7, AT-122) that opens the full policy inside
+  the app, readable offline: what Sahai stores, that nothing leaves the phone except Android's
+  own backup, what Send feedback does, and how to remove the data.
+
+### Changed
+- Version 0.8.0+8.
 
 ## [0.7.0] - 2026-12-02 (M7 Polish and safety)
 
