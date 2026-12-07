@@ -40,9 +40,19 @@ followed by v1.0.0 for the public release.
   has a new screen, "What Sahai has learned": the switch for filing on its own, how sure Sahai
   is in each domain, its rules (switch off, delete or add one), and "Forget what Sahai
   learned".
+- A quicker start (M9, E-020). Welcome's main button is now "Tell Sahai what's on your mind": one
+  box for everything, saved as a capture, after which Capture opens with Sahai's cards. The four
+  guided steps stay as "Set it up step by step".
+- The privacy policy has a Smart capture section: the model runs on the phone, and it keeps what
+  it learned in the same database. The policy is now version 0.9.0.
+- `tool/suggest_eval.dart` replays a private file of real captures (in `private/`, which git
+  ignores) and reports how often Sahai's first guess was right.
+- M9 docs: PRD_Edits E-020 to E-023, acceptance tests AT-134 to AT-144 with an M9 line in the
+  sheet's summary, tech plan 4.8, and plan `docs/plans/0011-m9-smart-capture.md`.
 
 ### Changed
-- Version 0.8.0+8.
+- Version 0.9.0+9. M9 Smart capture comes before M8's Play release (E-020), so the
+  milestones are listed as nine.
 
 ### Fixed
 - Smart capture's rules, trust and finished pieces now update on screen as they change. They

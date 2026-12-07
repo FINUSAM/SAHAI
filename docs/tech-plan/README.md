@@ -178,6 +178,27 @@ The widget and share target (M6 PR 2), per [decision 0007](../decisions/0007-cap
 - **Entry points.** `CaptureWidget` is a plain `AppWidgetProvider`: a fixed teal "Capture a thought" bar whose tap opens the activity, with no updates. The activity's `SEND` `text/plain` intent filter puts Sahai in the share sheet. No packages and no permissions.
 - **The database.** Both the app and the dialog open it through `openAppDatabase` (`lib/data/app_database.dart`), with `shareAcrossIsolates: true`, so they are two clients of one drift isolate and the file is never written through two connections. The dialog opens it only to save, and closes it straight after. `test/data/shared_database_test.dart` shows a save from a second client reaching the first client's live list straight away, so the Capture tab updates while it's open. Two separate Flutter engines finding the same isolate can only be checked on the phone; the spike saw it work.
 
+### 4.8 Smart capture (M9, [E-020 to E-023](../PRD_Edits.md#e-021-capture-suggests-where-things-go-with-sahais-own-model-on-the-phone))
+
+See [decision 0011](../decisions/0011-smart-capture-own-model.md). Sahai's own placement model, in plain Dart under `lib/engine/suggest/`, with no package and no model file.
+
+- **Splitting** (`splitter.dart`). Lines, bullets and numbers, `;`, "and then", "also", and a comma or "and" before a task verb from `taskVerbs`.
+- **The model** (`learner.dart`). `SuggestModel.build(tree, corrections, rules)` gives every domain, stream, open project and open task a TF-IDF word profile: its title twice, the titles under it, and the inputs filed there. Words are stemmed and joined into pairs. Word rarity is counted over domains, projects and streams only. Scores add a vote from the 5 most similar past corrections. The model is rebuilt from the database on every change, which takes milliseconds.
+- **Placing** (`placer.dart`). Three stages:
+  1. **Domain:** a keyword rule, a domain named in the text, the best score, a starter domain hint (an existing domain with that name or a synonym first), or the most used domain.
+  2. **Project or stream:** one named in the text, the project an "about X" or "for X" phrase names, the best score, a new project from the phrase, or the best stream, otherwise a new "To do".
+  3. **Parent:** in a project, a task the input clearly belongs to.
+
+  Any new name goes through the user's aliases first. A fuzzy title match flags a likely duplicate. `place(input, model, domain: …)` re-runs stages 2 and 3 when the user picks another domain.
+- **Trust** (`trust.dart`). The share of a domain's last 20 placements accepted unchanged. At least 10, and 90% or more, files on its own, but only into existing places and never with a likely duplicate.
+- **Actions** (`lib/actions/suggest_actions.dart`).
+  - `apply` makes the new levels top-down, the item (with `converted` when its capture is live), the correction, any learned rule and the event, in one transaction. A new level named like a sibling already there is that sibling.
+  - The capture is soft-deleted once all its pieces are handled, and `undo` brings it back.
+  - It also has `dismiss`, `undo`, `autoFile`, the rule methods and `forgetLearning`.
+  - Each watcher uses its own SQL, because drift shares one stream between queries with the same SQL text, whatever tables they read.
+- **Screens.** `CaptureSuggestions` under each capture (`lib/features/capture/suggestion_cards.dart`), the `LearnedScreen` in Settings, and onboarding's "What's on your mind?", which saves a capture and opens Capture.
+- **Accuracy.** `test/engine/suggest/accuracy_test.dart` keeps floors on a made-up fixture. `tool/suggest_eval.dart` replays the owner's real captures from `private/` (ignored by git) in order and reports the accuracy.
+
 ---
 
 ## 5. Data
@@ -198,8 +219,10 @@ See [decision 0002](../decisions/0002-database-drift-sqlite.md).
 | `summary_slots` | As PRD 10. Primary key `owner_id`. |
 | `events` | As PRD 9. Append-only: rows are never updated or deleted, except by retention compaction (M7, see Log retention below). |
 | `captures` | As PRD 10. |
-| `settings` | A single row, with typed columns per setting plus `updated_at`. |
+| `settings` | A single row, with typed columns per setting plus `updated_at`. Schema v4 adds `auto_file` (M9, E-022). |
 | `event_daily_summaries` | Seventh table ([E-004](../PRD_Edits.md#e-004-compacted-activity-log-summaries-live-in-their-own-table)), schema v3 (M7): `id`, `day` (the logical day as `YYYY-MM-DD`), `domain_id`, `group_id`, `event_type`, `count`. Filled by log compaction. Index on `day`. |
+| `corrections` | Schema v4 (M9, [E-023](../PRD_Edits.md#e-023-what-sahai-learns-is-stored-on-the-phone-and-can-be-forgotten)): one row per suggestion handled. `input_text`, `suggested_path` and `final_path` (JSON lists of `{type, id?, title}`), `changed_fields`, `outcome`, `created_node_ids` (for Undo), `closed_capture`, `capture_id`. Index on `capture_id`. |
+| `capture_rules` | Schema v4 (M9): `kind` (keyword or alias), `pattern` (normalised), `node_id`, `source` (learned or manual), `correction_id` (the fix that taught it, so Undo removes it), `enabled`. |
 | `summary_visible` | Schema v2 (M2): `node_id`, `surfaced_at`. The cards currently on the Summary, kept in step with the `surfaced` events (§4.5). Not user data: it is rebuilt from the tree, and its only job is to make the surfaced diff survive a restart. |
 
 Every table has `created_at`/`updated_at` in UTC ms and `is_deleted`. Every write sets `updated_at` (AT-010).
@@ -364,6 +387,7 @@ Notes:
 
 - **Logging.** One small `log` helper that accepts IDs, types and counts only. There's no way to pass task or capture text, and `avoid_print` is on. Release builds log nothing to the console.
 - **No network code.** No HTTP client package is a dependency, and the CI permission check backs this up.
+- **Smart capture** (M9) runs entirely on the phone. Its log events carry ids and changed field names only, and its corrections live in the database like captures (E-023).
 - **Send feedback** (M7) opens the user's email app with an Android `ACTION_SENDTO` intent, using a few lines of our own Kotlin in `MainActivity` through the `sahai/app` platform channel (a bridge from Dart to Android code). Only the address and the subject "Sahai feedback (version)" are filled in; the body is empty. The same channel gives the version for About, so no package is needed. Sahai itself sends nothing, and no manifest change was needed.
 
 ---
@@ -408,6 +432,7 @@ Before each milestone: wireframes approved (PRD 16), the developer's estimate, a
 | **M6** Capture | Scratchpad, convert form, widget, share target | Captures, `captured`/`converted` events | The widget is a button that opens a lightweight text dialog, since Android widgets can't hold a text field ([E-009](../PRD_Edits.md#e-009-the-v1-home-screen-widget-opens-a-lightweight-text-capture-dialog)): spike, then a decision record. Done: [decision 0007](../decisions/0007-capture-widget-and-share.md), no packages | 10 (9) |
 | **M7** Polish and safety | Onboarding, full Settings, backup rules, 20 MB warning, log retention, accessibility, speed check, the year on due dates (#85), Reopen for repeating items (#86), due dates on one-off items (#87) | Retention compaction; reopening a repeating item (E-018); reminders for one-off due dates (E-019) | Backup restore on a real device; TalkBack pass; due reminders through a set-aside area | 25 (10) |
 | **M8** Release prep | Icon, store listing, privacy policy, Data safety form, testing track upload | — | Play Console account type and the 12-tester rule (PRD 2) | 4 (3) |
+| **M9** Smart capture ([E-020](../PRD_Edits.md#e-020-milestone-m9-smart-capture-comes-before-the-play-release)) | Suggestion cards, chips and picker, filing on its own with Undo, What Sahai has learned, "What's on your mind?" in onboarding | Own on-phone placement model (4.8), schema v4 (`corrections`, `capture_rules`, `auto_file`) | Accuracy on real captures, measured with `tool/suggest_eval.dart`; words outside the starter lists need one fix first | 11 (9) |
 
 ---
 

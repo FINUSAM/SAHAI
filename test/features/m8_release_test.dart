@@ -82,11 +82,24 @@ void main() {
     expect(find.text(Strings.privacyUpdated), findsOneWidget);
     expect(find.textContaining(Strings.privacyWebAddress), findsOneWidget);
     expect(find.text(Strings.privacySummary), findsOneWidget);
-    final list = find.byType(Scrollable).first;
+    // The policy's own list: the screens under it have lists too.
+    final list = find
+        .descendant(
+          of: find.byType(PrivacyScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    // scrollUntilVisible ends on a jump with no new frame, so each check
+    // draws one before the next starts from the right place.
+    Future<void> show(String text) async {
+      await tester.scrollUntilVisible(find.text(text), 200, scrollable: list);
+      await tester.pumpAndSettle();
+    }
+
     for (final (title, lines) in Strings.privacySections) {
-      await tester.scrollUntilVisible(find.text(title), 200, scrollable: list);
+      await show(title);
       for (final line in lines) {
-        await tester.scrollUntilVisible(find.text(line), 200, scrollable: list);
+        await show(line);
       }
     }
     await tester.scrollUntilVisible(

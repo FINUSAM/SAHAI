@@ -67,6 +67,12 @@ L = {  # id: (levels, note)
 128:("U, W","Fake clock; past days cannot be picked (E-019)"),129:("U, D","Due reminder ignores set-aside ancestors and waiting steps (E-019)"),
 130:("U, D","Fake clock; follow-up on the day only if not done (E-019)"),131:("U, W","Fake clock; label goes on done and returns on Undo (E-019)"),
 132:("W",""),133:("U","Checks due_changed holds no text (E-019)"),
+134:("U, W","Splitter, placer and Accept; new levels dashed (E-021)"),135:("U, W","Undo deletes what was made and brings the card back"),
+136:("U, W","Dismiss and Skip it write a correction, make nothing"),137:("U, W","Trust over the last 20; snackbar Undo; switch off (E-022)"),
+138:("U","Few-shot vote from past corrections"),139:("U, W","Keyword rule by node id; survives rename and move (E-023)"),
+140:("W","Domain picker re-places; New project names a new level"),141:("U, W","A new place named like one there is reused"),
+142:("W","Switch, trust, rules, Forget asks first (E-023)"),143:("W","Saved as a capture; Capture opens with cards (E-020)"),
+144:("U","Event payloads hold ids only (E-023)"),
 }
 ws = openpyxl.load_workbook(src, data_only=True)['Tests']
 rows = [r for r in ws.iter_rows(min_row=2, values_only=True) if r[0]]
@@ -74,7 +80,7 @@ rows = [r for r in ws.iter_rows(min_row=2, values_only=True) if r[0]]
 rows.sort(key=lambda r: (int(r[1][1:]), int(r[0][3:])))
 missing = [r[0] for r in rows if int(r[0][3:]) not in L]
 assert not missing, f'Add levels for {missing} to L'
-names = {"M1":"Foundations","M2":"Core loop","M3":"Set aside","M4":"Recurring items","M5":"Groups and order","M6":"Capture","M7":"Polish and safety","M8":"Release prep"}
+names = {"M1":"Foundations","M2":"Core loop","M3":"Set aside","M4":"Recurring items","M5":"Groups and order","M6":"Capture","M7":"Polish and safety","M8":"Release prep","M9":"Smart capture"}
 o = []
 o.append("# Acceptance test matrix\n")
 o.append("Maps every acceptance test in [`Sahai_Acceptance_Tests_v1.xlsx`](../tests/Sahai_Acceptance_Tests_v1.xlsx) to the automated test levels that will cover it, plus any check that needs a real device. Generated from the sheet on 2026-10-30. If the sheet changes, this file is updated in the same PR.\n")

@@ -127,3 +127,8 @@ $RECYCLE.BIN/
 *.tmp
 *.temp
 ~$*
+
+# ---------------------------------------------------------------
+# The owner's real captures for tool/suggest_eval.dart (M9). Never commit.
+# ---------------------------------------------------------------
+private/

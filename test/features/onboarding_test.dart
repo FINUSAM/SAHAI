@@ -33,7 +33,7 @@ void main() {
   /// Steps 1 and 2: Biztras and Personal, then Website relaunch with Write
   /// the copy and its two subtasks, ending on step 3.
   Future<void> makeFirstProject(WidgetTester tester) async {
-    await tapText(tester, Strings.getStarted);
+    await tapText(tester, Strings.stepByStep);
     await type(tester, Strings.firstArea, 'Biztras');
     await type(tester, Strings.secondArea, 'Personal');
     await tapText(tester, Strings.next);
@@ -54,6 +54,38 @@ void main() {
     await pumpFirstRun(tester);
     expect(find.text(Strings.welcomeTitle), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testSahai("AT-143 What's on your mind? saves a capture and opens Capture, "
+      "where Sahai's cards build the tree; Back returns to Welcome", (
+    tester,
+  ) async {
+    final app = await pumpFirstRun(tester);
+    await tapText(tester, Strings.startWithMind);
+    expect(find.text(Strings.mindBody), findsOneWidget);
+    final sort = find.widgetWithText(FilledButton, Strings.sortItOut);
+    expect(tester.widget<FilledButton>(sort).onPressed, isNull);
+
+    await tapText(tester, Strings.backButton);
+    expect(find.text(Strings.welcomeTitle), findsOneWidget);
+    await tapText(tester, Strings.startWithMind);
+
+    await tester.enterText(
+      find.byType(TextField),
+      'Book the dentist\nPrepare the client presentation',
+    );
+    await tester.pump();
+    await tapText(tester, Strings.sortItOut);
+    expect(find.text(Strings.mindSaved), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text(Strings.acceptAll), findsOneWidget);
+    expect((await readSettings(app.db)).onboardingDone, isTrue);
+    // Nothing is made until the user accepts.
+    expect((await app.actions.loadTree()).nodes, isEmpty);
+
+    await tapText(tester, Strings.acceptAll);
+    final tree = await app.actions.loadTree();
+    expect(tree.roots.map((d) => d.title), containsAll(['Health', 'Work']));
   });
 
   testSahai('Welcome shows icon B as its logo (M8)', (tester) async {
@@ -100,7 +132,7 @@ void main() {
 
   testSahai('the project can go in the second area', (tester) async {
     final app = await pumpFirstRun(tester);
-    await tapText(tester, Strings.getStarted);
+    await tapText(tester, Strings.stepByStep);
     await type(tester, Strings.firstArea, 'Biztras');
     await type(tester, Strings.secondArea, 'Personal');
     await tapText(tester, Strings.next);
@@ -118,7 +150,7 @@ void main() {
     tester,
   ) async {
     final app = await pumpFirstRun(tester);
-    await tapText(tester, Strings.getStarted);
+    await tapText(tester, Strings.stepByStep);
     await type(tester, Strings.firstArea, 'Biztras');
     await type(tester, Strings.secondArea, 'Personal');
     await tapText(tester, Strings.next);
@@ -152,7 +184,7 @@ void main() {
     tester,
   ) async {
     final app = await pumpFirstRun(tester);
-    await tapText(tester, Strings.getStarted);
+    await tapText(tester, Strings.stepByStep);
     await type(tester, Strings.firstArea, 'Biztras');
     await tapText(tester, Strings.next);
     // On step 2, with the project typed but not yet saved.

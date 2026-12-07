@@ -6,6 +6,8 @@ Everything Sahai stores stays on your device. Version 1 has no internet access, 
 
 ## Status
 
+**M9 Smart capture is on `dev` (0.9.0).** Sahai suggests where each captured thought goes, using its own model on the phone, with no internet and no key. A capture is split into items, and each gets a card proposing a domain, a project or stream and, where it fits, a parent task. A place Sahai would make is dashed and marked New, and any chip can be changed. Accepting files the item; every change teaches Sahai, and where it has earned trust it files on its own with Undo. Settings › What Sahai has learned shows how sure it is, its rules, and can make it forget. A new install can start from "What's on your mind?" instead of the step-by-step set-up.
+
 **M7 Polish and safety shipped as v0.7.0.** The app opens on the Summary: the next step of every project and stream, and nothing else. Tick a card to complete it (with 5 seconds to undo), tap it for its path and notes, or open it in the tree. The Explorer from M1 still holds the whole tree. Set anything aside until later, with a reminder when it comes back; the Set-Aside page lists what's away. Stream items can repeat, with due labels, Skip, Stop repeating and reminders on the show day and the due day. Context groups made in Settings sort the Summary under headers, a card can be dragged to another place or group or moved with buttons in its sheet, and the order is kept. The Capture tab is where a thought or a whole list is saved in a box at the top, then edited, deleted with Undo, or made into a project, task, subtask or stream item, kept for more or removed. A home-screen widget and sharing text from other apps open a small capture dialog over whatever is on screen without opening the full app. A first install opens on a short onboarding that sets up a real first project and lets you practise on a copy that's thrown away. Settings now covers the set-aside preset times, Day starts at, the defaults for recurring items, Replay onboarding, About and Send feedback. Due dates outside this year show the year. Android's own backup now covers the database, Settings shows how big it is with a warning above 20 MB, activity older than 12 months is shrunk to daily totals, and a repeating item's last completion or skip can be reopened. Projects, tasks, subtasks and one-off stream items can have a due date, with a calendar label and a reminder on the day or up to a week before that gets through a set-aside area. Every screen has been checked for TalkBack labels, tap target sizes and the largest font. M8 Release prep is under way on `dev`: the final icon (the S in a tick circle), branded start-up screens, and a Privacy policy page in About that reads the same offline. The app's own signing key and the Play listing follow.
 
 | | |
@@ -13,11 +15,11 @@ Everything Sahai stores stays on your device. Version 1 has no internet access, 
 | Platform | Android (iOS later) |
 | Framework | Flutter |
 | Application ID | `com.finusam.sahai` |
-| Current milestone | M8 Release prep (v0.8.0, next) |
+| Current milestone | M9 Smart capture (v0.9.0), then M8's Play release |
 
 ## Roadmap
 
-v1 is built in 8 milestones, each released as a tagged version:
+v1 is built in 9 milestones, each released as a tagged version. M9 was added before the Play release ([E-020](docs/PRD_Edits.md)):
 
 | Milestone | Name | Tag |
 |---|---|---|
@@ -29,6 +31,7 @@ v1 is built in 8 milestones, each released as a tagged version:
 | M6 | Capture | v0.6.0 |
 | M7 | Polish and safety | v0.7.0 |
 | M8 | Release prep | v0.8.0 |
+| M9 | Smart capture | v0.9.0 |
 | | Public release | v1.0.0 |
 
 ## Documentation

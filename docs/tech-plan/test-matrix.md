@@ -16,7 +16,7 @@ Every automated test that covers an acceptance test is named with its ID, e.g. `
 
 ## Totals
 
-133 tests. Tests that include each level: U 105 · W 60 · I 6 · CI 1 · D 30. Tests that need **only** a real device: 8.
+144 tests. Tests that include each level: U 113 · W 69 · I 6 · CI 1 · D 30. Tests that need **only** a real device: 8.
 
 ## Extra tests from PRD edits
 
@@ -208,3 +208,19 @@ Every automated test that covers an acceptance test is named with its ID, e.g. `
 | AT-122 | Privacy policy is linked | 16 | Must | Founder | D | Play Console and About screen |
 | AT-123 | Data safety matches the app | 16 | Must | Founder | D | Data safety form review |
 | AT-124 | Icon and name | 16 | Should | Founder | D | Launcher and store listing |
+
+## M9 Smart capture
+
+| ID | Scenario | PRD § | Priority | Checked by | Levels | Notes |
+|---|---|---|---|---|---|---|
+| AT-134 | A capture gets a card per item with the whole place proposed | 8.5, E-021 | Must | Founder | U, W | Splitter, placer and Accept; new levels dashed (E-021) |
+| AT-135 | Undo takes back an accepted suggestion | 8.5, E-021 | Must | Founder | U, W | Undo deletes what was made and brings the card back |
+| AT-136 | Dismiss and "Skip it" make nothing | 8.5, E-021 | Must | Founder | U, W | Dismiss and Skip it write a correction, make nothing |
+| AT-137 | Sahai files on its own where it is trusted, with Undo | E-022 | Must | Founder | U, W | Trust over the last 20; snackbar Undo; switch off (E-022) |
+| AT-138 | Past choices teach where similar text goes | E-021, E-023 | Should | Founder | U | Few-shot vote from past corrections |
+| AT-139 | A fix teaches a rule that survives renames | E-023 | Must | Founder | U, W | Keyword rule by node id; survives rename and move (E-023) |
+| AT-140 | Chips open a picker with existing places and New… | E-021 | Must | Founder | W | Domain picker re-places; New project names a new level |
+| AT-141 | Accept all makes one new domain for every item | E-021 | Should | Founder | U, W | A new place named like one there is reused |
+| AT-142 | What Sahai has learned | 8.6, E-022, E-023 | Must | Founder | W | Switch, trust, rules, Forget asks first (E-023) |
+| AT-143 | Start with "What's on your mind?" | 8.1, E-020 | Must | Founder | W | Saved as a capture; Capture opens with cards (E-020) |
+| AT-144 | Smart capture never logs text | 9, E-023 | Must | Developer | U | Event payloads hold ids only (E-023) |

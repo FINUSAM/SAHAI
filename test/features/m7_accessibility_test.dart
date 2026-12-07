@@ -117,7 +117,7 @@ void main() {
       await tester.pump();
     }
 
-    await tapText(Strings.getStarted);
+    await tapText(Strings.stepByStep);
     await type(Strings.firstArea, 'Biztras');
     await type(Strings.secondArea, 'Personal');
     await checkGuidelines(tester);
