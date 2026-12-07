@@ -414,4 +414,20 @@ void main() {
     await pumpEventQueue();
     expect(trust.last, 1);
   });
+
+  test('a new place named like one already there is that place, so two '
+      'cards that both proposed a new "Work" make one', () async {
+    final first = await suggestFor('Prepare the client presentation');
+    final second = await suggestFor('Email the client the slides');
+    expect(first.domain.isNew, isTrue);
+    expect(second.domain.title, first.domain.title);
+    await acceptAsIs(first);
+    // The second card still holds the old guess, with "Work" as new.
+    await acceptAsIs(second);
+    final tree = await app.actions.loadTree();
+    expect(tree.roots.map((d) => d.title), [first.domain.title]);
+    expect(tree.childrenOf(tree.roots.single.id).map((c) => c.title), [
+      first.container.title,
+    ]);
+  });
 }
