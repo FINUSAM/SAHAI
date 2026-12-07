@@ -28,7 +28,7 @@ void main() {
   group('cold start: an empty tree', () {
     final empty = Tree(const []);
 
-    test('AT-125 Sahai proposes the whole path, marked new', () {
+    test('AT-134 Sahai proposes the whole path, marked new', () {
       final s = place(
         'Email the designer about the website launch',
         modelOf(empty),
@@ -115,7 +115,7 @@ void main() {
   });
 
   group('learning', () {
-    test('AT-129 past corrections teach where similar text goes', () {
+    test('AT-138 past corrections teach where similar text goes', () {
       final tree = sample();
       final before = place('Quote for the Kapoor kitchen', modelOf(tree));
       expect(before.container.nodeId, isNot('clients'));
@@ -131,7 +131,7 @@ void main() {
       expect(after.container.nodeId, 'clients');
     });
 
-    test('AT-130 a keyword rule sends matching text to its place', () {
+    test('AT-139 a keyword rule sends matching text to its place', () {
       final tree = sample();
       final model = modelOf(
         tree,

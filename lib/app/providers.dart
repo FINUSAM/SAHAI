@@ -3,11 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../actions/capture_actions.dart';
 import '../actions/node_actions.dart';
+import '../actions/suggest_actions.dart';
 import '../data/app_database.dart';
 import '../data/database.dart';
 import '../data/settings.dart';
 import '../engine/groups.dart';
 import '../engine/settings.dart';
+import '../engine/suggest/learner.dart';
+import '../engine/suggest/model.dart';
+import '../engine/suggest/trust.dart';
 import '../engine/tree.dart';
 import '../engine/visibility.dart';
 import '../notifications/reminders.dart';
@@ -38,6 +42,36 @@ final captureActionsProvider = Provider<CaptureActions>(
 /// The captures, newest first, with how many items each has made.
 final capturesProvider = StreamProvider<List<CaptureEntry>>(
   (ref) => ref.watch(captureActionsProvider).watch(),
+);
+
+/// Smart capture's actions (M9, decision record 0011).
+final suggestActionsProvider = Provider<SuggestActions>(
+  (ref) => SuggestActions(
+    ref.watch(databaseProvider),
+    ref.watch(nodeActionsProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);
+
+/// The user's placement model, rebuilt after every change to the tree, the
+/// corrections or the rules, so each fix teaches it at once.
+final suggestModelProvider = StreamProvider<SuggestModel>(
+  (ref) => ref.watch(suggestActionsProvider).watchModel(),
+);
+
+/// For each capture, the pieces already filed, dismissed or skipped.
+final handledInputsProvider = StreamProvider<Map<String, Set<String>>>(
+  (ref) => ref.watch(suggestActionsProvider).watchHandled(),
+);
+
+/// Trust per domain id.
+final trustProvider = StreamProvider<Map<String, TrustStat>>(
+  (ref) => ref.watch(suggestActionsProvider).watchTrust(),
+);
+
+/// The keyword and alias rules, learned and added.
+final captureRulesProvider = StreamProvider<List<CaptureRule>>(
+  (ref) => ref.watch(suggestActionsProvider).watchRules(),
 );
 
 /// The live, non-deleted tree. Every action that writes makes it emit again.

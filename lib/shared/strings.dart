@@ -516,6 +516,79 @@ abstract final class Strings {
   static const captureSaveFailed =
       "Couldn't save. Your text is still here, so try again.";
 
+  // Smart capture: suggestion cards (M9, decision record 0011).
+  static const sahaiSuggests = 'Sahai suggests';
+  static const acceptAll = 'Accept all';
+  static const accept = 'Accept';
+  static const dismiss = 'Dismiss';
+  static const rename = 'Rename';
+  static const renameItem = 'Change the title';
+  static const itemTitle = 'Title';
+  static const newBadge = 'New';
+  static const selected = 'Selected';
+  static const domainLevel = 'Domain';
+  static const parentLevel = 'Parent task';
+  static const noParent = 'None';
+  static String levelChip(String level, String title, {required bool isNew}) =>
+      '$level: $title${isNew ? ', new' : ''}. Change $level';
+  static String chooseLevel(String level) =>
+      'Choose the ${level.toLowerCase()}';
+  static String newLevel(NodeType type) => 'New ${_typeNoun(type)}…';
+  static String nameNew(NodeType type) => 'Name the new ${_typeNoun(type)}';
+  static const add = 'Add';
+  static const noParentHint = 'Goes straight in the project';
+  static const newHint = 'Sahai will make this when you accept';
+  static String similarTo(String title) => 'Looks like $title, already there';
+  static const skipDuplicate = 'Skip it';
+  static String filedIn(String place) => 'Filed in $place';
+  static String filedCount(int n) => 'Filed $n items';
+  static const suggestionDismissed = 'Suggestion dismissed';
+  static const skippedDuplicate = 'Skipped, already there';
+  static String acceptLabel(String title) => 'Accept $title';
+  static String dismissLabel(String title) => 'Dismiss $title';
+
+  // Smart capture: What Sahai has learned (M9).
+  static const smartCaptureSection = 'Smart capture';
+  static const learnedTitle = 'What Sahai has learned';
+  static const learnedHint = 'Filing on its own, how sure it is, and its rules';
+  static const autoFile = 'File on its own when sure';
+  static const autoFileHint =
+      'Only in a domain where at least 9 of its last 10 or more suggestions '
+      'were right as they were, and only into places that exist. You can '
+      'always undo.';
+  static const howSureSection = 'How sure Sahai is';
+  static const noDomainsYet =
+      'Nothing filed yet. Accept or fix a suggestion in Capture to start.';
+  static String trustLine(int unchanged, int count, {required bool trusted}) =>
+      count == 0
+      ? 'Nothing filed here yet'
+      : '$unchanged of the last $count right as suggested'
+            '${trusted ? '$separator files on its own' : '$separator asks first'}';
+  static const rulesSection = 'Rules';
+  static const noRules =
+      'None yet. When you move a suggestion somewhere else, Sahai notes a '
+      'word from it here.';
+  static String keywordRule(String word, String place) =>
+      'Text with "$word" goes to $place';
+  static String aliasRule(String name, String place) => '"$name" means $place';
+  static const learnedRule = 'Learned from your changes';
+  static const manualRule = 'Added by you';
+  static String deleteRule(String rule) => 'Delete the rule: $rule';
+  static const ruleDeleted = 'Rule deleted';
+  static const addRule = 'Add a rule';
+  static const ruleWord = 'When the text has';
+  static const ruleWordHint = 'A word or name, such as Aslam';
+  static const rulePlace = 'Send it to';
+  static const forgetLearning = 'Forget what Sahai learned';
+  static const forgetLearningHint =
+      'Clears its notes and the rules it learned. Rules you added stay.';
+  static const forgetTitle = 'Forget what Sahai learned?';
+  static const forgetBody =
+      'Sahai goes back to guessing from your tree alone and asks before '
+      'filing anything. Your items, captures and the rules you added stay.';
+  static const forget = 'Forget';
+  static const forgotten = 'Sahai has forgotten what it learned';
+
   // The full Settings screen (M7 frames 10 to 13).
   static const setAsideSection = 'Set aside';
   static const setAsidePresets = 'Set-aside presets';

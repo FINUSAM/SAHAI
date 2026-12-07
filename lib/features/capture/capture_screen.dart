@@ -9,6 +9,7 @@ import '../../app/router.dart';
 import '../../shared/strings.dart';
 import '../../shared/time_format.dart';
 import '../explorer/action_feedback.dart';
+import 'suggestion_cards.dart';
 
 /// The Capture tab (PRD 8.5, M6 frames 1 to 7): a box to capture a thought
 /// without leaving the tab, and the captures, newest first.
@@ -33,7 +34,16 @@ class CaptureScreen extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: 24),
                 itemCount: value.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (context, i) => _CaptureRow(entry: value[i]),
+                itemBuilder: (context, i) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _CaptureRow(entry: value[i]),
+                    CaptureSuggestions(
+                      key: ValueKey(value[i].id),
+                      entry: value[i],
+                    ),
+                  ],
+                ),
               ),
               AsyncError() => const Center(child: Text(Strings.loadError)),
               _ => const Center(child: CircularProgressIndicator()),
@@ -65,6 +75,8 @@ class _CaptureBoxState extends ConsumerState<_CaptureBox> {
   }
 
   Future<void> _save() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final suggest = ref.read(suggestActionsProvider);
     setState(() => _saving = true);
     final id = await runAction(
       context,
@@ -72,7 +84,22 @@ class _CaptureBoxState extends ConsumerState<_CaptureBox> {
     );
     if (!mounted) return;
     setState(() => _saving = false);
-    if (id != null) _text.clear();
+    if (id == null) return;
+    _text.clear();
+    // Where Sahai is trusted, it files on its own, with Undo (M9, E-022).
+    final filed = await suggest.autoFile(id);
+    if (filed.isEmpty) return;
+    showUndo(
+      messenger,
+      filed.length == 1
+          ? Strings.filedIn(filed.single.label)
+          : Strings.filedCount(filed.length),
+      () async {
+        for (final f in filed.reversed) {
+          await suggest.undo(f.correctionId);
+        }
+      },
+    );
   }
 
   @override

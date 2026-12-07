@@ -7,6 +7,7 @@ import '../data/database.dart';
 import '../data/settings.dart';
 import '../engine/node_type.dart';
 import '../engine/suggest/learner.dart';
+import '../engine/tree.dart';
 import '../engine/suggest/model.dart';
 import '../engine/suggest/placer.dart';
 import '../engine/suggest/splitter.dart';
@@ -69,7 +70,9 @@ class SuggestActions {
   /// [loadModel] again after every change to the tree, corrections or rules.
   Stream<SuggestModel> watchModel() => _db
       .customSelect(
-        'SELECT 1',
+        // drift shares one stream between queries with the same SQL, whatever
+        // tables they read, so each watcher here has its own.
+        'SELECT 1 AS suggest_model',
         readsFrom: {
           _db.nodes,
           _db.contextGroups,
@@ -101,13 +104,13 @@ class SuggestActions {
   ];
 
   Stream<List<CaptureRule>> watchRules() => _db
-      .customSelect('SELECT 1', readsFrom: {_db.captureRules})
+      .customSelect('SELECT 1 AS capture_rules', readsFrom: {_db.captureRules})
       .watch()
       .asyncMap((_) => rules());
 
   /// Trust per domain (M9), again after every new correction.
   Stream<Map<String, TrustStat>> watchTrust() => _db
-      .customSelect('SELECT 1', readsFrom: {_db.corrections})
+      .customSelect('SELECT 1 AS trust', readsFrom: {_db.corrections})
       .watch()
       .asyncMap((_) async => domainTrust(await corrections()));
 
@@ -115,7 +118,7 @@ class SuggestActions {
   /// skipped, so their cards don't come back. Undone ones aren't included:
   /// Undo puts the card back.
   Stream<Map<String, Set<String>>> watchHandled() => _db
-      .customSelect('SELECT 1', readsFrom: {_db.corrections})
+      .customSelect('SELECT 1 AS handled', readsFrom: {_db.corrections})
       .watch()
       .asyncMap((_) async => _handled());
 
@@ -137,7 +140,7 @@ class SuggestActions {
       ];
 
   /// Files [suggested] at [finalPath] with [finalTitle], making any new
-  /// levels top-down and then the item, from [captureId] if given (AT-125).
+  /// levels top-down and then the item, from [captureId] if given (AT-134).
   /// Returns the correction's id, the token for [undo].
   ///
   /// The outcome is accepted when nothing changed and edited otherwise,
@@ -160,7 +163,15 @@ class SuggestActions {
       final resolved = <PathStep>[];
       String? parentId;
       for (final step in finalPath) {
-        if (step.isNew) {
+        // A new place with the same name as one already there, such as two
+        // cards that both proposed a new "Work", is that place.
+        final twin = step.isNew ? _sameNamed(model, step, parentId) : null;
+        if (twin != null) {
+          resolved.add(
+            PathStep(type: step.type, nodeId: twin.id, title: twin.title),
+          );
+          parentId = twin.id;
+        } else if (step.isNew) {
           final id = await _nodes.create(
             type: step.type,
             parentId: parentId,
@@ -240,7 +251,7 @@ class SuggestActions {
 
   /// Marks [suggested] as not wanted ([CorrectionOutcome.dismissed]) or
   /// already there ([CorrectionOutcome.duplicate]): its card goes, and no
-  /// item is made (AT-127). Returns the token for [undo].
+  /// item is made (AT-136). Returns the token for [undo].
   Future<String> dismiss({
     required Suggestion suggested,
     String? captureId,
@@ -280,7 +291,7 @@ class SuggestActions {
     });
   }
 
-  /// Takes back [apply] or [dismiss] (AT-126): the nodes it made are deleted
+  /// Takes back [apply] or [dismiss] (AT-135): the nodes it made are deleted
   /// (soft, as Delete does), its capture comes back if it had finished it,
   /// the rules it taught go, and its card returns. A filed suggestion stays
   /// as `undone`, which counts against trust and teaches nothing.
@@ -341,7 +352,7 @@ class SuggestActions {
   });
 
   /// Files every waiting piece of [captureId] that Sahai is trusted to file
-  /// on its own (M9, E-022, AT-128). Pieces that need a new place, look like
+  /// on its own (M9, E-022, AT-137). Pieces that need a new place, look like
   /// a duplicate, or are in a domain without enough trust are left as cards.
   Future<List<AutoFiled>> autoFile(String captureId) async {
     if (!(await readSettings(_db)).autoFile) return const [];
@@ -393,6 +404,20 @@ class SuggestActions {
 
   Future<void> deleteRule(String id) =>
       _updateRule(id, const CaptureRulesCompanion(isDeleted: Value(true)));
+
+  /// Undo for [deleteRule].
+  Future<void> restoreRule(String id) => _db.transaction(() async {
+    final row = await (_db.select(
+      _db.captureRules,
+    )..where((r) => r.id.equals(id))).getSingleOrNull();
+    if (row == null) throw const ActionRejected(RejectReason.notFound);
+    await (_db.update(_db.captureRules)..where((r) => r.id.equals(id))).write(
+      CaptureRulesCompanion(
+        isDeleted: const Value(false),
+        updatedAt: Value(utcMillis(_clock)),
+      ),
+    );
+  });
 
   /// "Forget what Sahai learned": every correction and learned rule goes
   /// (soft-deleted, like the rest of the data). Rules the user wrote stay.
@@ -553,6 +578,25 @@ class SuggestActions {
         await (_db.update(_db.captureRules)..where((r) => r.id.equals(id)))
             .write(change.copyWith(updatedAt: Value(utcMillis(_clock))));
       });
+
+  static TreeNode? _sameNamed(
+    SuggestModel model,
+    PathStep step,
+    String? parentId,
+  ) {
+    final name = normalize(step.title);
+    final siblings = parentId == null
+        ? model.tree.roots
+        : model.tree.childrenOf(parentId);
+    for (final n in siblings) {
+      if (n.type == step.type &&
+          SuggestModel.isCandidate(n) &&
+          normalize(n.title) == name) {
+        return n;
+      }
+    }
+    return null;
+  }
 
   /// Takes the capture off the list once every piece of it is handled,
   /// counting [input], which is being handled now. Returns whether it did.
