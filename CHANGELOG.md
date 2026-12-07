@@ -10,6 +10,13 @@ followed by v1.0.0 for the public release.
 ## [Unreleased]
 
 ### Added
+- M10 People, connections and voice, part 1 (engine): Sahai knows names and the places they
+  belong to ("Sameer · father → Family, Business › Investor relations"). Naming one, or what
+  they are to you ("dad"), makes their places likelier, and the other words choose between
+  them. Names in filed items are learned as connections, and the card's Undo takes them back.
+  Speech fixes ("S I O" → "SEO") are made and learned in plain Dart. Schema 5 adds
+  `connections`, `connection_places` and `speech_fixes` (E-024 to E-026, decision record
+  0012). "Forget what Sahai learned" now clears learned connections and speech fixes too.
 - Approved M8 Release prep wireframes in `docs/design/m8-release/` (10 frames): the three icon
   options with B (the S in a tick circle) chosen, the start-up screens, About's Privacy policy
   row, the in-app privacy policy, and the Play feature graphic, screenshots and listing text;
@@ -59,6 +66,7 @@ followed by v1.0.0 for the public release.
   had shared one database stream with the tree, so they only refreshed when an item changed.
 - Smart capture's acceptance tests are numbered from AT-134; AT-125 to AT-133 were already
   M7's.
+- A name with "'s" ("Sameer's") now matches keyword rules and connections for that name.
 - Undo on a suggestion card now takes the item out of the capture's "items made" count too.
   It used to keep saying "1 item made" after the item was gone. Found on the Samsung.
 

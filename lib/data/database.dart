@@ -21,6 +21,9 @@ part 'database.g.dart';
     EventDailySummaries,
     Corrections,
     CaptureRules,
+    Connections,
+    ConnectionPlaces,
+    SpeechFixes,
   ],
 )
 class SahaiDatabase extends _$SahaiDatabase {
@@ -32,7 +35,7 @@ class SahaiDatabase extends _$SahaiDatabase {
   static const keptBackups = 2;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -72,6 +75,14 @@ class SahaiDatabase extends _$SahaiDatabase {
           await m.createIndex(schema.correctionsCapture);
           await m.createTable(schema.captureRules);
           await m.addColumn(schema.settings, schema.settings.autoFile);
+        },
+        // v5 (M10): connections, their places, and speech fixes (E-024 to
+        // E-026).
+        from4To5: (m, schema) async {
+          await m.createTable(schema.connections);
+          await m.createTable(schema.connectionPlaces);
+          await m.createIndex(schema.connectionPlacesConnection);
+          await m.createTable(schema.speechFixes);
         },
       )(m, from, to);
     },

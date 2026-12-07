@@ -95,8 +95,10 @@ String sentenceCase(String text) {
 }
 
 /// Whether [phrase] appears in [text] as whole words, after normalising.
+/// A possessive counts as the name: "Sameer's" contains "Sameer".
 bool containsPhrase(String text, String phrase) {
   final words = normalize(phrase);
   if (words.isEmpty) return false;
-  return ' ${normalize(text)} '.contains(' $words ');
+  final plain = text.replaceAll(RegExp(r"(?<=[A-Za-z0-9])['’]s\b"), '');
+  return ' ${normalize(plain)} '.contains(' $words ');
 }

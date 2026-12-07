@@ -1,4 +1,5 @@
 import 'package:sahai/engine/node_type.dart';
+import 'package:sahai/engine/suggest/connections.dart';
 import 'package:sahai/engine/suggest/learner.dart';
 import 'package:sahai/engine/suggest/model.dart';
 import 'package:sahai/engine/tree.dart';
@@ -69,4 +70,5 @@ SuggestModel modelOf(
   Tree tree, {
   List<Correction> corrections = const [],
   List<CaptureRule> rules = const [],
-}) => SuggestModel.build(tree, corrections, rules);
+  List<Connection> connections = const [],
+}) => SuggestModel.build(tree, corrections, rules, connections: connections);

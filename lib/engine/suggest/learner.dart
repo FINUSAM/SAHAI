@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../node_type.dart';
 import '../tree.dart';
+import 'connections.dart';
 import 'model.dart';
 import 'similarity.dart';
 import 'text.dart';
@@ -25,13 +26,15 @@ class SuggestModel {
     this._profiles,
     this._memory,
     this._rules,
+    this.connections,
   );
 
   factory SuggestModel.build(
     Tree tree,
     List<Correction> corrections,
-    List<CaptureRule> rules,
-  ) {
+    List<CaptureRule> rules, {
+    List<Connection> connections = const [],
+  }) {
     final candidates = [
       for (final n in tree.nodes)
         if (isCandidate(n)) n,
@@ -76,6 +79,10 @@ class SuggestModel {
         for (final r in rules)
           if (r.enabled && tree.contains(r.nodeId)) r,
       ],
+      [
+        for (final c in connections)
+          if (c.enabled && c.liveNodeIds(tree).isNotEmpty) c,
+      ],
     );
   }
 
@@ -87,6 +94,15 @@ class SuggestModel {
 
   /// The rules that are on and point at a node that still exists.
   final List<CaptureRule> _rules;
+
+  /// The connections that are on and linked to a place that still exists
+  /// (M10, E-024).
+  final List<Connection> connections;
+
+  /// How much naming a connection adds to each of its places' scores:
+  /// enough to make a place confident on its own, while the other words
+  /// still choose between two linked places.
+  static const connectionBoost = 0.35;
 
   /// How many past corrections it learned from.
   int get memorySize => _memory.length;
@@ -102,9 +118,25 @@ class SuggestModel {
   /// Whether any profile or past input has [word] (a feature).
   bool knows(String word) => _idf.knows(word);
 
+  /// The connections [text] names.
+  List<Connection> connectionsIn(String text) => mentionedIn(text, connections);
+
   /// Every candidate's score for [text], 0 to about 1: the cosine with its
-  /// profile, plus half the share of the nearest past corrections' votes.
+  /// profile, plus half the share of the nearest past corrections' votes,
+  /// plus [connectionBoost] for the places of each connection it names.
   Map<String, double> score(String text) {
+    final scores = _wordScores(text);
+    for (final c in connectionsIn(text)) {
+      for (final id in c.liveNodeIds(tree)) {
+        if (scores.containsKey(id)) {
+          scores[id] = min(1, scores[id]! + connectionBoost);
+        }
+      }
+    }
+    return scores;
+  }
+
+  Map<String, double> _wordScores(String text) {
     final v = _idf.vector(features(text));
     final scores = {
       for (final e in _profiles.entries) e.key: cosine(v, e.value),
@@ -134,10 +166,19 @@ class SuggestModel {
   }
 
   /// The node a keyword rule sends [text] to, the longest pattern winning.
+  /// A rule for the name of a connection with more than one place is left
+  /// out: the connection's places compete instead, so one name can belong
+  /// to two places.
   TreeNode? keywordTarget(String text) {
+    final shared = {
+      for (final c in connectionsIn(text))
+        if (c.liveNodeIds(tree).length > 1) ...c.callNames,
+    };
     CaptureRule? best;
     for (final r in _rules) {
-      if (r.kind != RuleKind.keyword || !containsPhrase(text, r.pattern)) {
+      if (r.kind != RuleKind.keyword ||
+          shared.contains(r.pattern) ||
+          !containsPhrase(text, r.pattern)) {
         continue;
       }
       if (best == null || r.pattern.length > best.pattern.length) best = r;

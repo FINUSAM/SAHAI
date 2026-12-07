@@ -84,11 +84,12 @@ double fuzzyTitleMatch(String a, String b) {
       ? 0.0
       : ta.intersection(tb).length / ta.union(tb).length;
   final longest = max(na.length, nb.length);
-  final spelling = longest > 24 ? 0.0 : 1 - _editDistance(na, nb) / longest;
+  final spelling = longest > 24 ? 0.0 : 1 - editDistance(na, nb) / longest;
   return max(words, spelling);
 }
 
-int _editDistance(String a, String b) {
+/// How many single-letter changes turn [a] into [b] (Levenshtein).
+int editDistance(String a, String b) {
   var previous = List<int>.generate(b.length + 1, (i) => i);
   for (var i = 1; i <= a.length; i++) {
     final current = List<int>.filled(b.length + 1, 0)..[0] = i;
@@ -112,7 +113,7 @@ class StarterDomain {
   final String name;
 
   /// Other names people give it. An existing domain with one of these names
-  /// is used instead of making this one (Office ≈ Work).
+  /// is used instead of making this one (Office â‰ˆ Work).
   final Set<String> synonyms;
 
   /// Words in a capture that point here, already stemmed.

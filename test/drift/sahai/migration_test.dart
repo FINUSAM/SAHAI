@@ -12,6 +12,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -413,6 +414,107 @@ void main() {
         ]);
         expect((await newDb.select(newDb.settings).getSingle()).autoFile, 1);
         expect(await newDb.select(newDb.corrections).get(), isEmpty);
+      },
+    );
+  });
+  // Version 5 (M10) adds connections, their places and speech fixes (E-024
+  // to E-026): every row, Smart capture's included, comes through unchanged
+  // and the new tables start empty.
+  test('AT-012 migration from v4 to v5 keeps every row', () async {
+    final v4Nodes = [
+      for (final n in v2Nodes) v4.NodesData.fromJson(n.toJson()),
+    ];
+    final v4Events = [
+      for (final e in v2Events) v4.EventsData.fromJson(e.toJson()),
+    ];
+    final v4Settings = v4.SettingsData.fromJson({
+      ...v2Settings.toJson(),
+      'autoFile': 0,
+    });
+    const correction = v4.CorrectionsData(
+      id: 'k1',
+      captureId: 'c1',
+      inputText: 'call Rahul',
+      suggestedPath: '[]',
+      finalPath: '[]',
+      changedFields: '[]',
+      outcome: 'dismissed',
+      createdNodeIds: '[]',
+      closedCapture: 0,
+      isDeleted: 0,
+      createdAt: t,
+      updatedAt: t,
+    );
+    const rule = v4.CaptureRulesData(
+      id: 'r1',
+      kind: 'keyword',
+      pattern: 'rahul',
+      nodeId: 'd1',
+      source: 'manual',
+      enabled: 1,
+      isDeleted: 0,
+      createdAt: t,
+      updatedAt: t,
+    );
+    await verifier.testWithDataIntegrity(
+      oldVersion: 4,
+      newVersion: 5,
+      createOld: v4.DatabaseAtV4.new,
+      createNew: v5.DatabaseAtV5.new,
+      openTestedDatabase: SahaiDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.nodes, v4Nodes);
+        batch.insertAll(oldDb.events, v4Events);
+        batch.insertAll(oldDb.settings, [v4Settings]);
+        batch.insertAll(oldDb.corrections, [correction]);
+        batch.insertAll(oldDb.captureRules, [rule]);
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.nodes).get(), [
+          for (final n in v4Nodes) v5.NodesData.fromJson(n.toJson()),
+        ]);
+        expect(await newDb.select(newDb.events).get(), [
+          for (final e in v4Events) v5.EventsData.fromJson(e.toJson()),
+        ]);
+        expect(await newDb.select(newDb.settings).get(), [
+          v5.SettingsData.fromJson(v4Settings.toJson()),
+        ]);
+        expect(await newDb.select(newDb.corrections).get(), [
+          v5.CorrectionsData.fromJson(correction.toJson()),
+        ]);
+        expect(await newDb.select(newDb.captureRules).get(), [
+          v5.CaptureRulesData.fromJson(rule.toJson()),
+        ]);
+        expect(await newDb.select(newDb.connections).get(), isEmpty);
+        expect(await newDb.select(newDb.connectionPlaces).get(), isEmpty);
+        expect(await newDb.select(newDb.speechFixes).get(), isEmpty);
+      },
+    );
+  });
+
+  test('AT-012 migration from v1 straight to v5 keeps every row', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 1,
+      newVersion: 5,
+      createOld: v1.DatabaseAtV1.new,
+      createNew: v5.DatabaseAtV5.new,
+      openTestedDatabase: SahaiDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.nodes, [
+          for (final n in v2Nodes) v1.NodesData.fromJson(n.toJson()),
+        ]);
+        batch.insertAll(oldDb.events, [
+          for (final e in v2Events) v1.EventsData.fromJson(e.toJson()),
+        ]);
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.nodes).get(), [
+          for (final n in v2Nodes) v5.NodesData.fromJson(n.toJson()),
+        ]);
+        expect(await newDb.select(newDb.events).get(), [
+          for (final e in v2Events) v5.EventsData.fromJson(e.toJson()),
+        ]);
+        expect(await newDb.select(newDb.connections).get(), isEmpty);
       },
     );
   });
