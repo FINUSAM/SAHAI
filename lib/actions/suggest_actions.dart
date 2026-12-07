@@ -1,0 +1,665 @@
+import 'dart:convert';
+
+import 'package:clock/clock.dart';
+import 'package:drift/drift.dart';
+
+import '../data/database.dart';
+import '../data/settings.dart';
+import '../engine/node_type.dart';
+import '../engine/suggest/learner.dart';
+import '../engine/suggest/model.dart';
+import '../engine/suggest/placer.dart';
+import '../engine/suggest/splitter.dart';
+import '../engine/suggest/text.dart';
+import '../engine/suggest/trust.dart';
+import '../shared/ids.dart';
+import '../shared/time.dart';
+import 'capture_actions.dart';
+import 'node_actions.dart';
+
+/// Activity log events for Smart capture (M9, E-023). Their node is the
+/// item made (or the capture, when nothing was made), and the payload holds
+/// ids and changed field names only, never text.
+abstract final class SuggestEvents {
+  static const accepted = 'suggestion_accepted';
+  static const edited = 'suggestion_edited';
+  static const autoFiled = 'auto_filed';
+  static const dismissed = 'suggestion_dismissed';
+  static const undone = 'suggestion_undone';
+
+  static const correctionIdKey = 'correction_id';
+  static const changedKey = 'changed_fields';
+}
+
+/// One item filed with no question asked, for the snackbar's Undo.
+class AutoFiled {
+  const AutoFiled({required this.correctionId, required this.label});
+
+  final String correctionId;
+
+  /// "Work › Website launch".
+  final String label;
+}
+
+/// The only code that writes Smart capture's corrections and rules (M9,
+/// decision record 0011). Every method is one transaction: the nodes made,
+/// the correction, any rule learned and the log events land together or not
+/// at all (PRD 13).
+class SuggestActions {
+  SuggestActions(
+    this._db,
+    this._nodes, {
+    this._clock = const Clock(),
+    this._newId = newUuid,
+  });
+
+  final SahaiDatabase _db;
+  final NodeActions _nodes;
+  final Clock _clock;
+  final IdGenerator _newId;
+
+  /// The model, built from the tree, the corrections that teach and the
+  /// rules (M9 layer 2).
+  Future<SuggestModel> loadModel() async => SuggestModel.build(
+    await _nodes.loadTree(),
+    await corrections(),
+    await rules(),
+  );
+
+  /// [loadModel] again after every change to the tree, corrections or rules.
+  Stream<SuggestModel> watchModel() => _db
+      .customSelect(
+        'SELECT 1',
+        readsFrom: {
+          _db.nodes,
+          _db.contextGroups,
+          _db.corrections,
+          _db.captureRules,
+        },
+      )
+      .watch()
+      .asyncMap((_) => loadModel());
+
+  /// The live corrections, newest first.
+  Future<List<Correction>> corrections() async => [
+    for (final row
+        in await (_db.select(_db.corrections)
+              ..where((c) => c.isDeleted.equals(false))
+              ..orderBy([(c) => OrderingTerm.desc(c.createdAt)]))
+            .get())
+      _toCorrection(row),
+  ];
+
+  /// The live rules, learned and manual, newest first.
+  Future<List<CaptureRule>> rules() async => [
+    for (final row
+        in await (_db.select(_db.captureRules)
+              ..where((r) => r.isDeleted.equals(false))
+              ..orderBy([(r) => OrderingTerm.desc(r.createdAt)]))
+            .get())
+      _toRule(row),
+  ];
+
+  Stream<List<CaptureRule>> watchRules() => _db
+      .customSelect('SELECT 1', readsFrom: {_db.captureRules})
+      .watch()
+      .asyncMap((_) => rules());
+
+  /// Trust per domain (M9), again after every new correction.
+  Stream<Map<String, TrustStat>> watchTrust() => _db
+      .customSelect('SELECT 1', readsFrom: {_db.corrections})
+      .watch()
+      .asyncMap((_) async => domainTrust(await corrections()));
+
+  /// For each capture, the normalised inputs already filed, dismissed or
+  /// skipped, so their cards don't come back. Undone ones aren't included:
+  /// Undo puts the card back.
+  Stream<Map<String, Set<String>>> watchHandled() => _db
+      .customSelect('SELECT 1', readsFrom: {_db.corrections})
+      .watch()
+      .asyncMap((_) async => _handled());
+
+  Future<Map<String, Set<String>>> _handled() async {
+    final handled = <String, Set<String>>{};
+    for (final c in await corrections()) {
+      final captureId = c.captureId;
+      if (captureId == null || c.outcome == CorrectionOutcome.undone) continue;
+      (handled[captureId] ??= {}).add(normalize(c.inputText));
+    }
+    return handled;
+  }
+
+  /// The pieces of [captureText] still waiting for a decision.
+  static List<String> pendingInputs(String captureText, Set<String> handled) =>
+      [
+        for (final input in splitCapture(captureText))
+          if (!handled.contains(normalize(input))) input,
+      ];
+
+  /// Files [suggested] at [finalPath] with [finalTitle], making any new
+  /// levels top-down and then the item, from [captureId] if given (AT-125).
+  /// Returns the correction's id, the token for [undo].
+  ///
+  /// The outcome is accepted when nothing changed and edited otherwise,
+  /// unless [outcome] says auto-filed. When the user changed the domain or
+  /// project, a distinctive word becomes a keyword rule; renaming a new
+  /// place, or picking an existing one instead, becomes an alias (M9).
+  Future<String> apply({
+    required Suggestion suggested,
+    required List<PathStep> finalPath,
+    required String finalTitle,
+    String? captureId,
+    CorrectionOutcome? outcome,
+  }) {
+    final title = finalTitle.trim();
+    if (title.isEmpty) throw const ActionRejected(RejectReason.emptyTitle);
+    final itemType = itemTypeFor(finalPath);
+    return _db.transaction(() async {
+      final model = await loadModel();
+      final created = <String>[];
+      final resolved = <PathStep>[];
+      String? parentId;
+      for (final step in finalPath) {
+        if (step.isNew) {
+          final id = await _nodes.create(
+            type: step.type,
+            parentId: parentId,
+            title: step.title,
+          );
+          created.add(id);
+          resolved.add(
+            PathStep(type: step.type, nodeId: id, title: step.title.trim()),
+          );
+          parentId = id;
+        } else {
+          final node = model.tree[step.nodeId!];
+          if (node == null || node.type != step.type) {
+            throw const ActionRejected(RejectReason.notFound);
+          }
+          resolved.add(step);
+          parentId = node.id;
+        }
+      }
+      final liveCapture = captureId != null && await _isLiveCapture(captureId);
+      final itemId = await _nodes.create(
+        type: itemType,
+        parentId: parentId,
+        title: title,
+        fromCapture: liveCapture ? captureId : null,
+      );
+      created.add(itemId);
+
+      final changed = changedFields(suggested, finalPath, title);
+      final result =
+          outcome ??
+          (changed.isEmpty
+              ? CorrectionOutcome.accepted
+              : CorrectionOutcome.edited);
+      final correctionId = _newId();
+      final closed =
+          liveCapture && await _closeIfDone(captureId, suggested.input);
+      await _insertCorrection(
+        id: correctionId,
+        captureId: captureId,
+        input: suggested.input,
+        suggested: suggested.path,
+        finalPath: resolved,
+        changed: changed,
+        outcome: result,
+        created: created,
+        closed: closed,
+      );
+      await _log(
+        switch (result) {
+          CorrectionOutcome.autoFiled => SuggestEvents.autoFiled,
+          CorrectionOutcome.edited => SuggestEvents.edited,
+          _ => SuggestEvents.accepted,
+        },
+        nodeId: itemId,
+        nodeType: itemType.dbName,
+        domainId: resolved.first.nodeId,
+        payload: {
+          CaptureActions.captureIdKey: ?captureId,
+          SuggestEvents.correctionIdKey: correctionId,
+          SuggestEvents.changedKey: changed,
+        },
+      );
+      if (result != CorrectionOutcome.autoFiled) {
+        await _learn(
+          model,
+          suggested,
+          finalPath,
+          resolved,
+          changed,
+          correctionId,
+        );
+      }
+      return correctionId;
+    });
+  }
+
+  /// Marks [suggested] as not wanted ([CorrectionOutcome.dismissed]) or
+  /// already there ([CorrectionOutcome.duplicate]): its card goes, and no
+  /// item is made (AT-127). Returns the token for [undo].
+  Future<String> dismiss({
+    required Suggestion suggested,
+    String? captureId,
+    CorrectionOutcome outcome = CorrectionOutcome.dismissed,
+  }) {
+    assert(
+      outcome == CorrectionOutcome.dismissed ||
+          outcome == CorrectionOutcome.duplicate,
+    );
+    return _db.transaction(() async {
+      final correctionId = _newId();
+      final closed =
+          captureId != null &&
+          await _isLiveCapture(captureId) &&
+          await _closeIfDone(captureId, suggested.input);
+      await _insertCorrection(
+        id: correctionId,
+        captureId: captureId,
+        input: suggested.input,
+        suggested: suggested.path,
+        finalPath: const [],
+        changed: const [],
+        outcome: outcome,
+        created: const [],
+        closed: closed,
+      );
+      await _log(
+        SuggestEvents.dismissed,
+        nodeId: captureId,
+        nodeType: CaptureActions.eventNodeType,
+        payload: {
+          SuggestEvents.correctionIdKey: correctionId,
+          'outcome': outcome.dbName,
+        },
+      );
+      return correctionId;
+    });
+  }
+
+  /// Takes back [apply] or [dismiss] (AT-126): the nodes it made are deleted
+  /// (soft, as Delete does), its capture comes back if it had finished it,
+  /// the rules it taught go, and its card returns. A filed suggestion stays
+  /// as `undone`, which counts against trust and teaches nothing.
+  Future<void> undo(String correctionId) => _db.transaction(() async {
+    final row = await (_db.select(
+      _db.corrections,
+    )..where((c) => c.id.equals(correctionId))).getSingleOrNull();
+    if (row == null || row.isDeleted) {
+      throw const ActionRejected(RejectReason.notFound);
+    }
+    final outcome = CorrectionOutcome.fromDbName(row.outcome);
+    if (outcome == CorrectionOutcome.undone) {
+      throw const ActionRejected(RejectReason.staleUndo);
+    }
+    final created = (jsonDecode(row.createdNodeIds) as List).cast<String>();
+    if (created.isNotEmpty) {
+      final tree = await _nodes.loadTree();
+      if (tree.contains(created.first)) await _nodes.delete(created.first);
+    }
+    final captureId = row.captureId;
+    if (row.closedCapture && captureId != null) {
+      await (_db.update(
+        _db.captures,
+      )..where((c) => c.id.equals(captureId))).write(
+        CapturesCompanion(
+          isDeleted: const Value(false),
+          updatedAt: Value(utcMillis(_clock)),
+        ),
+      );
+    }
+    final filed = outcome.teaches;
+    await (_db.update(
+      _db.corrections,
+    )..where((c) => c.id.equals(correctionId))).write(
+      CorrectionsCompanion(
+        outcome: filed
+            ? Value(CorrectionOutcome.undone.dbName)
+            : const Value.absent(),
+        isDeleted: filed ? const Value.absent() : const Value(true),
+        closedCapture: const Value(false),
+        updatedAt: Value(utcMillis(_clock)),
+      ),
+    );
+    await (_db.update(
+      _db.captureRules,
+    )..where((r) => r.correctionId.equals(correctionId))).write(
+      CaptureRulesCompanion(
+        isDeleted: const Value(true),
+        updatedAt: Value(utcMillis(_clock)),
+      ),
+    );
+    await _log(
+      SuggestEvents.undone,
+      nodeId: created.isEmpty ? captureId : created.last,
+      nodeType: null,
+      payload: {SuggestEvents.correctionIdKey: correctionId},
+    );
+  });
+
+  /// Files every waiting piece of [captureId] that Sahai is trusted to file
+  /// on its own (M9, E-022, AT-128). Pieces that need a new place, look like
+  /// a duplicate, or are in a domain without enough trust are left as cards.
+  Future<List<AutoFiled>> autoFile(String captureId) async {
+    if (!(await readSettings(_db)).autoFile) return const [];
+    final row = await (_db.select(
+      _db.captures,
+    )..where((c) => c.id.equals(captureId))).getSingleOrNull();
+    if (row == null || row.isDeleted) return const [];
+    final filed = <AutoFiled>[];
+    final handled = (await _handled())[captureId] ?? const {};
+    for (final input in pendingInputs(row.body, handled)) {
+      final model = await loadModel();
+      final suggestion = place(input, model);
+      final trust = domainTrust(await corrections());
+      if (!canAutoFile(suggestion, trust, enabled: true)) continue;
+      final id = await apply(
+        suggested: suggestion,
+        finalPath: suggestion.path,
+        finalTitle: suggestion.title,
+        captureId: captureId,
+        outcome: CorrectionOutcome.autoFiled,
+      );
+      filed.add(AutoFiled(correctionId: id, label: suggestion.label));
+    }
+    return filed;
+  }
+
+  /// A manual keyword rule: text with [pattern] goes to [nodeId] (M9).
+  Future<String> addRule(String pattern, String nodeId) {
+    final clean = normalize(pattern);
+    if (clean.isEmpty) throw const ActionRejected(RejectReason.emptyTitle);
+    return _db.transaction(() async {
+      final tree = await _nodes.loadTree();
+      final node = tree[nodeId];
+      if (node == null || !SuggestModel.isCandidate(node)) {
+        throw const ActionRejected(RejectReason.notFound);
+      }
+      return _upsertRule(
+        RuleKind.keyword,
+        clean,
+        nodeId,
+        RuleSource.manual,
+        null,
+      );
+    });
+  }
+
+  Future<void> setRuleEnabled(String id, {required bool enabled}) =>
+      _updateRule(id, CaptureRulesCompanion(enabled: Value(enabled)));
+
+  Future<void> deleteRule(String id) =>
+      _updateRule(id, const CaptureRulesCompanion(isDeleted: Value(true)));
+
+  /// "Forget what Sahai learned": every correction and learned rule goes
+  /// (soft-deleted, like the rest of the data). Rules the user wrote stay.
+  Future<void> forgetLearning() => _db.transaction(() async {
+    final now = utcMillis(_clock);
+    await (_db.update(
+      _db.corrections,
+    )..where((c) => c.isDeleted.equals(false))).write(
+      CorrectionsCompanion(isDeleted: const Value(true), updatedAt: Value(now)),
+    );
+    await (_db.update(_db.captureRules)..where(
+          (r) =>
+              r.isDeleted.equals(false) &
+              r.source.equals(RuleSource.learned.dbName),
+        ))
+        .write(
+          CaptureRulesCompanion(
+            isDeleted: const Value(true),
+            updatedAt: Value(now),
+          ),
+        );
+  });
+
+  /// The item a path makes: a task in a project, a stream item in a stream,
+  /// a subtask under a task.
+  static NodeType itemTypeFor(List<PathStep> path) {
+    if (path.length < 2 || path.first.type != NodeType.domain) {
+      throw const ActionRejected(RejectReason.invalidParent);
+    }
+    return switch (path.last.type) {
+      NodeType.project => NodeType.task,
+      NodeType.stream => NodeType.streamItem,
+      NodeType.task => NodeType.subtask,
+      _ => throw const ActionRejected(RejectReason.invalidParent),
+    };
+  }
+
+  /// The fields that differ between what was suggested and what was chosen.
+  static List<String> changedFields(
+    Suggestion suggested,
+    List<PathStep> finalPath,
+    String finalTitle,
+  ) {
+    PathStep? at(List<PathStep> path, int i) =>
+        i < path.length ? path[i] : null;
+    bool same(PathStep? a, PathStep? b) =>
+        a == null ? b == null : b != null && a.sameAs(b);
+    return [
+      if (!same(at(suggested.path, 0), at(finalPath, 0))) ChangedField.domain,
+      if (!same(at(suggested.path, 1), at(finalPath, 1)))
+        ChangedField.container,
+      if (!same(at(suggested.path, 2), at(finalPath, 2))) ChangedField.parent,
+      if (finalTitle.trim() != suggested.title.trim()) ChangedField.title,
+    ];
+  }
+
+  Future<void> _learn(
+    SuggestModel model,
+    Suggestion suggested,
+    List<PathStep> finalPath,
+    List<PathStep> resolved,
+    List<String> changed,
+    String correctionId,
+  ) async {
+    if (changed.contains(ChangedField.domain) ||
+        changed.contains(ChangedField.container)) {
+      final word = distinctiveWord(suggested.input, model);
+      final target = changed.contains(ChangedField.domain)
+          ? resolved[0].nodeId!
+          : resolved[1].nodeId!;
+      if (word != null) {
+        await _upsertRule(
+          RuleKind.keyword,
+          word,
+          target,
+          RuleSource.learned,
+          correctionId,
+        );
+      }
+    }
+    for (var i = 0; i < 2 && i < suggested.path.length; i++) {
+      final proposed = suggested.path[i];
+      final chosen = resolved[i];
+      if (!proposed.isNew ||
+          proposed.type != chosen.type ||
+          finalPath[i].sameAs(proposed) ||
+          normalize(proposed.title) == normalize(chosen.title)) {
+        continue;
+      }
+      await _upsertRule(
+        RuleKind.alias,
+        normalize(proposed.title),
+        chosen.nodeId!,
+        RuleSource.learned,
+        correctionId,
+      );
+    }
+  }
+
+  /// Adds a rule, or points an existing one with the same kind and pattern
+  /// at [nodeId] instead, so one word never sends text two ways.
+  Future<String> _upsertRule(
+    RuleKind kind,
+    String pattern,
+    String nodeId,
+    RuleSource source,
+    String? correctionId,
+  ) async {
+    final now = utcMillis(_clock);
+    final existing =
+        await (_db.select(_db.captureRules)..where(
+              (r) =>
+                  r.isDeleted.equals(false) &
+                  r.kind.equals(kind.dbName) &
+                  r.pattern.equals(pattern),
+            ))
+            .getSingleOrNull();
+    if (existing != null) {
+      await (_db.update(
+        _db.captureRules,
+      )..where((r) => r.id.equals(existing.id))).write(
+        CaptureRulesCompanion(
+          nodeId: Value(nodeId),
+          source: Value(source.dbName),
+          correctionId: Value(correctionId),
+          enabled: const Value(true),
+          updatedAt: Value(now),
+        ),
+      );
+      return existing.id;
+    }
+    final id = _newId();
+    await _db
+        .into(_db.captureRules)
+        .insert(
+          CaptureRulesCompanion.insert(
+            id: id,
+            kind: kind.dbName,
+            pattern: pattern,
+            nodeId: nodeId,
+            source: source.dbName,
+            correctionId: Value(correctionId),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    return id;
+  }
+
+  Future<void> _updateRule(String id, CaptureRulesCompanion change) =>
+      _db.transaction(() async {
+        final row = await (_db.select(
+          _db.captureRules,
+        )..where((r) => r.id.equals(id))).getSingleOrNull();
+        if (row == null || row.isDeleted) {
+          throw const ActionRejected(RejectReason.notFound);
+        }
+        await (_db.update(_db.captureRules)..where((r) => r.id.equals(id)))
+            .write(change.copyWith(updatedAt: Value(utcMillis(_clock))));
+      });
+
+  /// Takes the capture off the list once every piece of it is handled,
+  /// counting [input], which is being handled now. Returns whether it did.
+  Future<bool> _closeIfDone(String captureId, String input) async {
+    final row = await (_db.select(
+      _db.captures,
+    )..where((c) => c.id.equals(captureId))).getSingleOrNull();
+    if (row == null || row.isDeleted) return false;
+    final handled = {...?(await _handled())[captureId], normalize(input)};
+    if (pendingInputs(row.body, handled).isNotEmpty) return false;
+    await (_db.update(
+      _db.captures,
+    )..where((c) => c.id.equals(captureId))).write(
+      CapturesCompanion(
+        isDeleted: const Value(true),
+        updatedAt: Value(utcMillis(_clock)),
+      ),
+    );
+    return true;
+  }
+
+  Future<bool> _isLiveCapture(String id) async {
+    final row = await (_db.select(
+      _db.captures,
+    )..where((c) => c.id.equals(id))).getSingleOrNull();
+    return row != null && !row.isDeleted;
+  }
+
+  Future<void> _insertCorrection({
+    required String id,
+    required String? captureId,
+    required String input,
+    required List<PathStep> suggested,
+    required List<PathStep> finalPath,
+    required List<String> changed,
+    required CorrectionOutcome outcome,
+    required List<String> created,
+    required bool closed,
+  }) async {
+    final now = utcMillis(_clock);
+    await _db
+        .into(_db.corrections)
+        .insert(
+          CorrectionsCompanion.insert(
+            id: id,
+            captureId: Value(captureId),
+            inputText: input,
+            suggestedPath: jsonEncode([for (final s in suggested) s.toJson()]),
+            finalPath: jsonEncode([for (final s in finalPath) s.toJson()]),
+            changedFields: Value(jsonEncode(changed)),
+            outcome: outcome.dbName,
+            createdNodeIds: Value(jsonEncode(created)),
+            closedCapture: Value(closed),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+  }
+
+  Future<void> _log(
+    String eventType, {
+    required String? nodeId,
+    required String? nodeType,
+    String? domainId,
+    Map<String, Object?> payload = const {},
+  }) async {
+    final now = utcMillis(_clock);
+    await _db
+        .into(_db.events)
+        .insert(
+          EventsCompanion.insert(
+            eventId: _newId(),
+            eventType: eventType,
+            nodeId: Value(nodeId),
+            nodeType: Value(nodeType),
+            domainId: Value(domainId),
+            occurredAt: now,
+            tzOffsetMinutes: tzOffsetMinutes(_clock),
+            payload: Value(jsonEncode(payload)),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+  }
+
+  static List<PathStep> _path(String json) => [
+    for (final step in jsonDecode(json) as List)
+      PathStep.fromJson((step as Map).cast<String, Object?>()),
+  ];
+
+  static Correction _toCorrection(CorrectionRow row) => Correction(
+    id: row.id,
+    captureId: row.captureId,
+    inputText: row.inputText,
+    suggestedPath: _path(row.suggestedPath),
+    finalPath: _path(row.finalPath),
+    changedFields: (jsonDecode(row.changedFields) as List).cast<String>(),
+    outcome: CorrectionOutcome.fromDbName(row.outcome),
+    at: DateTime.fromMillisecondsSinceEpoch(row.createdAt, isUtc: true),
+  );
+
+  static CaptureRule _toRule(CaptureRuleRow row) => CaptureRule(
+    id: row.id,
+    kind: RuleKind.fromDbName(row.kind),
+    pattern: row.pattern,
+    nodeId: row.nodeId,
+    source: RuleSource.fromDbName(row.source),
+    enabled: row.enabled,
+  );
+}

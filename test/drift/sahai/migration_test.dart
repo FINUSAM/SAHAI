@@ -11,6 +11,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -327,6 +328,91 @@ void main() {
         ]);
         expect(await newDb.select(newDb.summaryVisible).get(), isEmpty);
         expect(await newDb.select(newDb.eventDailySummaries).get(), isEmpty);
+      },
+    );
+  });
+
+  // Version 4 (M9) adds Smart capture's two tables and the auto-file switch
+  // (E-022, E-023): every row comes through unchanged, the new tables are
+  // empty and auto-file starts on.
+  test('AT-012 migration from v3 to v4 keeps every row', () async {
+    final v3Nodes = [
+      for (final n in v2Nodes) v3.NodesData.fromJson(n.toJson()),
+    ];
+    final v3Events = [
+      for (final e in v2Events) v3.EventsData.fromJson(e.toJson()),
+    ];
+    final v3Settings = v3.SettingsData.fromJson(v2Settings.toJson());
+    final v3Visible = v3.SummaryVisibleData.fromJson(v2Visible.toJson());
+    const capture = v3.CapturesData(
+      id: 'c1',
+      text$: 'call Rahul',
+      isDeleted: 0,
+      createdAt: t,
+      updatedAt: t,
+    );
+    await verifier.testWithDataIntegrity(
+      oldVersion: 3,
+      newVersion: 4,
+      createOld: v3.DatabaseAtV3.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: SahaiDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.nodes, v3Nodes);
+        batch.insertAll(oldDb.events, v3Events);
+        batch.insertAll(oldDb.settings, [v3Settings]);
+        batch.insertAll(oldDb.summaryVisible, [v3Visible]);
+        batch.insertAll(oldDb.captures, [capture]);
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.nodes).get(), [
+          for (final n in v3Nodes) v4.NodesData.fromJson(n.toJson()),
+        ]);
+        expect(await newDb.select(newDb.events).get(), [
+          for (final e in v3Events) v4.EventsData.fromJson(e.toJson()),
+        ]);
+        expect(await newDb.select(newDb.captures).get(), [
+          v4.CapturesData.fromJson(capture.toJson()),
+        ]);
+        expect(await newDb.select(newDb.summaryVisible).get(), [
+          v4.SummaryVisibleData.fromJson(v3Visible.toJson()),
+        ]);
+        final settings = await newDb.select(newDb.settings).getSingle();
+        expect(settings.autoFile, 1);
+        expect(settings.toJson()..remove('autoFile'), v3Settings.toJson());
+        expect(await newDb.select(newDb.corrections).get(), isEmpty);
+        expect(await newDb.select(newDb.captureRules).get(), isEmpty);
+      },
+    );
+  });
+
+  test('AT-012 migration from v1 straight to v4 keeps every row', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 1,
+      newVersion: 4,
+      createOld: v1.DatabaseAtV1.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: SahaiDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.nodes, [
+          for (final n in v2Nodes) v1.NodesData.fromJson(n.toJson()),
+        ]);
+        batch.insertAll(oldDb.events, [
+          for (final e in v2Events) v1.EventsData.fromJson(e.toJson()),
+        ]);
+        batch.insertAll(oldDb.settings, [
+          v1.SettingsData.fromJson(v2Settings.toJson()),
+        ]);
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.nodes).get(), [
+          for (final n in v2Nodes) v4.NodesData.fromJson(n.toJson()),
+        ]);
+        expect(await newDb.select(newDb.events).get(), [
+          for (final e in v2Events) v4.EventsData.fromJson(e.toJson()),
+        ]);
+        expect((await newDb.select(newDb.settings).getSingle()).autoFile, 1);
+        expect(await newDb.select(newDb.corrections).get(), isEmpty);
       },
     );
   });

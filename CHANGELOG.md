@@ -23,6 +23,12 @@ followed by v1.0.0 for the public release.
 - A Privacy policy row in About (M8 frames 6 and 7, AT-122) that opens the full policy inside
   the app, readable offline: what Sahai stores, that nothing leaves the phone except Android's
   own backup, what Send feedback does, and how to remove the data.
+- Smart capture engine (M9, decision record 0011), with no screen yet. Sahai's own placement
+  model in plain Dart on the phone: it splits a capture into items, proposes domain → project
+  or stream → parent for each (any level can be new), checks for likely duplicates, and learns
+  from every accept, fix and Undo through keyword rules, aliases and a per-user word model.
+  Trust per domain decides when it may file on its own. Database schema 4 adds the
+  `corrections` and `capture_rules` tables and the `auto_file` setting, with migration tests.
 
 ### Changed
 - Version 0.8.0+8.

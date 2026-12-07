@@ -19,6 +19,8 @@ part 'database.g.dart';
     SettingsTable,
     SummaryVisible,
     EventDailySummaries,
+    Corrections,
+    CaptureRules,
   ],
 )
 class SahaiDatabase extends _$SahaiDatabase {
@@ -30,7 +32,7 @@ class SahaiDatabase extends _$SahaiDatabase {
   static const keptBackups = 2;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -62,6 +64,14 @@ class SahaiDatabase extends _$SahaiDatabase {
           await m.createTable(schema.eventDailySummaries);
           await m.createIndex(schema.eventDailySummariesDay);
           await m.addColumn(schema.nodes, schema.nodes.dueReminder);
+        },
+        // v4 (M9): Smart capture's corrections and rules, and the auto-file
+        // switch (E-022, E-023).
+        from3To4: (m, schema) async {
+          await m.createTable(schema.corrections);
+          await m.createIndex(schema.correctionsCapture);
+          await m.createTable(schema.captureRules);
+          await m.addColumn(schema.settings, schema.settings.autoFile);
         },
       )(m, from, to);
     },

@@ -152,6 +152,70 @@ class Captures extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Each Smart capture suggestion and what the user did with it (schema v4,
+/// M9, E-023). The input text stays on the phone like a capture's; the
+/// activity log never gets it. Learning reads the rows whose outcome
+/// teaches; "Forget what Sahai learned" soft-deletes them all.
+@DataClassName('CorrectionRow')
+@TableIndex(name: 'corrections_capture', columns: {#captureId})
+class Corrections extends Table {
+  TextColumn get id => text()();
+  TextColumn get captureId => text().nullable()();
+  TextColumn get inputText => text()();
+
+  /// JSON lists of `{type, id?, title}`, domain first (PathStep).
+  TextColumn get suggestedPath => text()();
+  TextColumn get finalPath => text()();
+
+  /// JSON list of the fields the user changed (ChangedField).
+  TextColumn get changedFields => text().withDefault(const Constant('[]'))();
+
+  /// CorrectionOutcome.dbName.
+  TextColumn get outcome => text()();
+
+  /// JSON list of the nodes this suggestion created, topmost first, which
+  /// Undo deletes.
+  TextColumn get createdNodeIds => text().withDefault(const Constant('[]'))();
+
+  /// Whether filing this item finished its capture and took it off the
+  /// list, so Undo brings the capture back.
+  BoolColumn get closedCapture =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Keyword and alias rules for Smart capture (schema v4, M9 layer 1).
+/// They point at a node by id, so a rename or move keeps them working.
+@DataClassName('CaptureRuleRow')
+class CaptureRules extends Table {
+  TextColumn get id => text()();
+
+  /// RuleKind.dbName.
+  TextColumn get kind => text()();
+
+  /// Normalised words.
+  TextColumn get pattern => text()();
+  TextColumn get nodeId => text()();
+
+  /// RuleSource.dbName.
+  TextColumn get source => text()();
+
+  /// The correction that taught a learned rule, so its Undo removes it.
+  TextColumn get correctionId => text().nullable()();
+  BoolColumn get enabled => boolean().withDefault(const Constant(true))();
+  BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// A single row (id = 1) of user settings. Defaults are the PRD's.
 @DataClassName('SettingsRow')
 class SettingsTable extends Table {
@@ -175,6 +239,9 @@ class SettingsTable extends Table {
   IntColumn get defaultLeadDays => integer().withDefault(const Constant(3))();
   BoolColumn get onboardingDone =>
       boolean().withDefault(const Constant(false))();
+
+  /// Smart capture files on its own in trusted domains (schema v4, E-022).
+  BoolColumn get autoFile => boolean().withDefault(const Constant(true))();
   BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
