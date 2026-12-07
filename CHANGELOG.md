@@ -59,6 +59,8 @@ followed by v1.0.0 for the public release.
   had shared one database stream with the tree, so they only refreshed when an item changed.
 - Smart capture's acceptance tests are numbered from AT-134; AT-125 to AT-133 were already
   M7's.
+- Undo on a suggestion card now takes the item out of the capture's "items made" count too.
+  It used to keep saying "1 item made" after the item was gone. Found on the Samsung.
 
 ## [0.7.0] - 2026-12-02 (M7 Polish and safety)
 
