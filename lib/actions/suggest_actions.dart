@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import '../data/database.dart';
 import '../data/settings.dart';
 import '../engine/node_type.dart';
+import '../engine/suggest/connections.dart';
 import '../engine/suggest/learner.dart';
 import '../engine/tree.dart';
 import '../engine/suggest/model.dart';
@@ -16,6 +17,7 @@ import '../engine/suggest/trust.dart';
 import '../shared/ids.dart';
 import '../shared/time.dart';
 import 'capture_actions.dart';
+import 'connection_actions.dart';
 import 'node_actions.dart';
 
 /// Activity log events for Smart capture (M9, E-023). Their node is the
@@ -59,12 +61,13 @@ class SuggestActions {
   final Clock _clock;
   final IdGenerator _newId;
 
-  /// The model, built from the tree, the corrections that teach and the
-  /// rules (M9 layer 2).
+  /// The model, built from the tree, the corrections that teach, the
+  /// rules (M9 layer 2) and the connections (M10).
   Future<SuggestModel> loadModel() async => SuggestModel.build(
     await _nodes.loadTree(),
     await corrections(),
     await rules(),
+    connections: await loadConnections(_db),
   );
 
   /// [loadModel] again after every change to the tree, corrections or rules.
@@ -78,6 +81,8 @@ class SuggestActions {
           _db.contextGroups,
           _db.corrections,
           _db.captureRules,
+          _db.connections,
+          _db.connectionPlaces,
         },
       )
       .watch()
@@ -356,6 +361,22 @@ class SuggestActions {
         updatedAt: Value(utcMillis(_clock)),
       ),
     );
+    await (_db.update(
+      _db.connections,
+    )..where((c) => c.correctionId.equals(correctionId))).write(
+      ConnectionsCompanion(
+        isDeleted: const Value(true),
+        updatedAt: Value(utcMillis(_clock)),
+      ),
+    );
+    await (_db.update(
+      _db.connectionPlaces,
+    )..where((p) => p.correctionId.equals(correctionId))).write(
+      ConnectionPlacesCompanion(
+        isDeleted: const Value(true),
+        updatedAt: Value(utcMillis(_clock)),
+      ),
+    );
     await _log(
       SuggestEvents.undone,
       nodeId: created.isEmpty ? captureId : created.last,
@@ -432,8 +453,10 @@ class SuggestActions {
     );
   });
 
-  /// "Forget what Sahai learned": every correction and learned rule goes
-  /// (soft-deleted, like the rest of the data). Rules the user wrote stay.
+  /// "Forget what Sahai learned": every correction, learned rule, learned
+  /// connection and place link, and learned speech fix goes (soft-deleted,
+  /// like the rest of the data). What the user wrote or edited stays (E-023,
+  /// E-025).
   Future<void> forgetLearning() => _db.transaction(() async {
     final now = utcMillis(_clock);
     await (_db.update(
@@ -448,6 +471,31 @@ class SuggestActions {
         ))
         .write(
           CaptureRulesCompanion(
+            isDeleted: const Value(true),
+            updatedAt: Value(now),
+          ),
+        );
+    final learned = RuleSource.learned.dbName;
+    await (_db.update(_db.connections)
+          ..where((c) => c.isDeleted.equals(false) & c.source.equals(learned)))
+        .write(
+          ConnectionsCompanion(
+            isDeleted: const Value(true),
+            updatedAt: Value(now),
+          ),
+        );
+    await (_db.update(_db.connectionPlaces)
+          ..where((p) => p.isDeleted.equals(false) & p.source.equals(learned)))
+        .write(
+          ConnectionPlacesCompanion(
+            isDeleted: const Value(true),
+            updatedAt: Value(now),
+          ),
+        );
+    await (_db.update(_db.speechFixes)
+          ..where((f) => f.isDeleted.equals(false) & f.source.equals(learned)))
+        .write(
+          SpeechFixesCompanion(
             isDeleted: const Value(true),
             updatedAt: Value(now),
           ),
@@ -527,6 +575,73 @@ class SuggestActions {
         RuleSource.learned,
         correctionId,
       );
+    }
+    await _learnConnections(model, suggested.input, resolved, correctionId);
+  }
+
+  /// Connections an item teaches when it's filed (M10, E-024): each
+  /// connection it names gains the place it went to, unless it's already
+  /// linked there or to its domain; each new name becomes a learned
+  /// connection linked to that place. A name the user switched off or
+  /// deleted is left alone.
+  Future<void> _learnConnections(
+    SuggestModel model,
+    String input,
+    List<PathStep> resolved,
+    String correctionId,
+  ) async {
+    final placeId = resolved[1].nodeId!;
+    final covered = {for (final p in resolved.take(2)) p.nodeId!};
+    final now = utcMillis(_clock);
+    final known = await loadConnections(_db);
+    final deleted = await (_db.select(
+      _db.connections,
+    )..where((c) => c.isDeleted.equals(true))).get();
+    final takenNames = {
+      for (final c in known) ...c.callNames,
+      for (final c in deleted) normalize(c.name),
+    };
+
+    Future<void> link(String connectionId) => _db
+        .into(_db.connectionPlaces)
+        .insert(
+          ConnectionPlacesCompanion.insert(
+            id: _newId(),
+            connectionId: connectionId,
+            nodeId: placeId,
+            source: RuleSource.learned.dbName,
+            correctionId: Value(correctionId),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+
+    for (final c in known) {
+      if (!c.enabled || !c.namedIn(input)) continue;
+      if (c.places.any((p) => covered.contains(p.nodeId))) continue;
+      await link(c.id);
+    }
+    final placeTitles = [
+      for (final n in model.tree.nodes)
+        if (n.type != NodeType.task && SuggestModel.isCandidate(n)) n.title,
+      for (final p in resolved) p.title,
+    ];
+    for (final name in namesIn(input, placeTitles: placeTitles)) {
+      if (takenNames.contains(normalize(name))) continue;
+      final id = _newId();
+      await _db
+          .into(_db.connections)
+          .insert(
+            ConnectionsCompanion.insert(
+              id: id,
+              name: name,
+              source: RuleSource.learned.dbName,
+              correctionId: Value(correctionId),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      await link(id);
     }
   }
 

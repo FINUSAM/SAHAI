@@ -571,3 +571,74 @@ Changes and clarifications to [`PRD.md`](PRD.md) that the owner has approved but
 - Keeping it on the phone, out of the activity log's payloads and erasable on request keeps PRD 3's and CLAUDE.md's privacy rules.
 
 **Affects:** new tests AT-139 (a fix teaches a rule that survives renames), AT-142 (What Sahai has learned) and AT-144 (no text in the log). AT-012 covers the migration from version 3 to 4.
+
+---
+
+## E-024: Milestone M10 People, connections and voice; connections steer Smart capture
+
+- **PRD section:** 16 (Milestones), 8.5 (Capture), 8.6 (Settings), 10 (Data Model)
+- **Type:** Addition
+- **Decided by:** FINUSAM, 2026-12-08 ("go with the bug fixes, connections… go for these things now")
+- **Status:** Approved, not yet in PRD.md
+
+**Change**
+
+- **M10 "People, connections and voice" (v0.10.0)** comes after M9 and before the Play release (M8's remaining steps). As for M9, its screens are described in the plan (`docs/plans/0012-m10-connections-and-voice.md`) instead of separate wireframes.
+- **A connection** is a name Sahai knows, usually a person: the name, what they are to the user (optional, such as "father"), other names (such as "Dad"), and one or more places (domains, projects, streams or tasks), linked by id. Example: Sameer · father → Family, and Business › Investor relations.
+- **How it steers.** Text that names a connection, by its name, another name or what they are to the user (with the usual words for it: "dad" for a father), makes each of its places likelier. The other words choose between them. A keyword rule for a name with two or more places gives way to the connection.
+- **How Sahai learns them.** When an item is filed from a card, a capitalised name in it (not the first word, not a month, verb or place name) becomes a learned connection linked to where the item went, or gains that place if it isn't linked there yet. Undo on that card takes back what it taught.
+- **Editing.** Settings › What Sahai has learned lists every connection. Each can be added, edited (name, what they are, other names, places), switched off, or deleted with Undo. Anything the user changes becomes theirs and survives "Forget what Sahai learned".
+- **The card** says which connection steered it ("Because of Sameer"), and its place picker lists that person's places first.
+- **Out of scope:** links between people, and reading the phone's contacts (which would need a new permission).
+
+**Reason**
+
+- The owner organises around people as much as projects. One person belongs to several parts of life, which a one-place keyword rule can't hold.
+
+**Affects:** new tests AT-145 (a person in two places), AT-146 (what they are to you finds them), AT-149 (learned, edited and undone).
+
+---
+
+## E-025: Connections stay on the phone and out of the activity log
+
+- **PRD section:** 3 (Storage), 9 (Activity Log), 10 (Data Model)
+- **Type:** Addition
+- **Decided by:** FINUSAM, 2026-12-08 (with E-024)
+- **Status:** Approved, not yet in PRD.md
+
+**Change**
+
+- **PRD 10, schema version 5.** A versioned, additive migration adds `connections`, `connection_places` and `speech_fixes` (E-026). Nothing existing changes.
+- Names and relations live only in the database on the phone, covered by Android's own backup like all other data. No activity log event holds them.
+- "Forget what Sahai learned" also removes learned connections, learned links and learned speech fixes, and keeps everything the user added or edited.
+- The privacy policy says so.
+
+**Reason**
+
+- Names of family members are personal data. PRD 3 and CLAUDE.md keep all data on the device.
+
+**Affects:** AT-012 covers the migration from version 4 to 5; AT-149.
+
+---
+
+## E-026: Speaking a capture with the phone's own speech recognition, and fixing what it mishears
+
+- **PRD section:** 8.5 (Capture), 8.6 (Settings), 3 (Platform and storage), 13 (Non-functional requirements)
+- **Type:** Addition
+- **Decided by:** FINUSAM, 2026-12-08 ("also use the android STT with it and fixing of STT errors like SEO vs SIO… it needs to be able to be edited by the user")
+- **Status:** Approved, not yet in PRD.md
+
+**Change**
+
+- **A microphone button on the Capture tab** turns speech into text with Android's **on-device** speech recogniser only (`SpeechRecognizer.createOnDeviceSpeechRecognizer`, Android 12 and later). Audio is never sent anywhere and Sahai never stores it. Where the phone has no on-device recogniser, the button isn't shown.
+- **New permission: `RECORD_AUDIO`,** approved by the owner on 2026-12-08. It is asked for the first time the button is tapped. There is still no `INTERNET` permission.
+- **Speech fixes.** A fix turns words the recogniser gets wrong into what the user meant ("S I O" → "SEO"). Fixes are made to recognised text as it arrives, and the screen says which were made, each with Undo.
+- **Learning.** When the user edits dictated text before saving, swapped words that sound like the originals (the same letters, or close spelling) become learned fixes. A rewrite ("call" → "email") teaches nothing. A snackbar says what was learned, with Undo.
+- **Editing.** Settings › What Sahai has learned lists every fix. Each can be added, edited, switched off, or deleted with Undo.
+- The names Sahai knows (places, connections, fixes) are passed to the recogniser as hints, on the phone.
+
+**Reason**
+
+- Speaking is the fastest way to empty one's head, which is what Capture is for. Recognisers mishear names and acronyms the same way every time, so a fix learned once keeps paying off.
+
+**Affects:** new tests AT-147 (fixes made), AT-148 (fixes learned), AT-150 (speaking a capture, on the phone).

@@ -216,6 +216,81 @@ class CaptureRules extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Names Sahai knows, usually people, and what they are to the user
+/// (schema v5, M10, E-024). Their places are in [ConnectionPlaces].
+@DataClassName('ConnectionRow')
+class Connections extends Table {
+  TextColumn get id => text()();
+
+  /// As the user writes it: "Sameer".
+  TextColumn get name => text()();
+
+  /// What they are to the user, if said: "father".
+  TextColumn get relation => text().nullable()();
+
+  /// Other names as a JSON list of strings: ["Dad", "Abba"].
+  TextColumn get otherNames => text().withDefault(const Constant('[]'))();
+
+  /// RuleSource.dbName: learned, or added or edited by the user.
+  TextColumn get source => text()();
+
+  /// The correction that taught a learned connection, so its Undo removes
+  /// it.
+  TextColumn get correctionId => text().nullable()();
+  BoolColumn get enabled => boolean().withDefault(const Constant(true))();
+  BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The places a connection belongs to (schema v5, M10). By node id, so a
+/// rename or move keeps them.
+@DataClassName('ConnectionPlaceRow')
+@TableIndex(name: 'connection_places_connection', columns: {#connectionId})
+class ConnectionPlaces extends Table {
+  TextColumn get id => text()();
+  TextColumn get connectionId => text()();
+  TextColumn get nodeId => text()();
+
+  /// RuleSource.dbName.
+  TextColumn get source => text()();
+
+  /// The correction that taught a learned link, so its Undo removes it.
+  TextColumn get correctionId => text().nullable()();
+  BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Words speech recognition gets wrong and what the user meant (schema v5,
+/// M10, E-026): "S I O" → "SEO".
+@DataClassName('SpeechFixRow')
+class SpeechFixes extends Table {
+  TextColumn get id => text()();
+
+  /// Normalised words as recognised.
+  TextColumn get heard => text()();
+
+  /// The words as the user wants them, case kept.
+  TextColumn get meant => text()();
+
+  /// RuleSource.dbName.
+  TextColumn get source => text()();
+  BoolColumn get enabled => boolean().withDefault(const Constant(true))();
+  BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// A single row (id = 1) of user settings. Defaults are the PRD's.
 @DataClassName('SettingsRow')
 class SettingsTable extends Table {

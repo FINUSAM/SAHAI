@@ -57,6 +57,7 @@ class Suggestion {
     required this.confidence,
     this.duplicate,
     this.fromRule = false,
+    this.connectionNames = const [],
   });
 
   /// The piece of the capture this is for, as split.
@@ -78,6 +79,10 @@ class Suggestion {
 
   /// Placed by one of the user's rules.
   final bool fromRule;
+
+  /// The connections named in the input whose places the path uses
+  /// (M10), so the card can say why: "Because of Sameer".
+  final List<String> connectionNames;
 
   PathStep get domain => path.first;
   PathStep get container => path[1];

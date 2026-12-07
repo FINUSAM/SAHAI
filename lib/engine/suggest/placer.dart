@@ -120,14 +120,20 @@ Suggestion place(String input, SuggestModel model, {PathStep? domain}) {
     }
   }
 
+  final path = [domain, container, ?parentTask];
+  final used = {for (final p in path) ?p.nodeId};
   return Suggestion(
     input: input,
     title: title,
     itemType: itemType,
-    path: [domain, container, ?parentTask],
+    path: path,
     confidence: fromRule ? max(confidence, 0.9) : confidence,
     duplicate: duplicate,
     fromRule: fromRule,
+    connectionNames: [
+      for (final c in model.connectionsIn(input))
+        if (c.liveNodeIds(tree).any(used.contains)) c.name,
+    ],
   );
 }
 

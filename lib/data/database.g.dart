@@ -6104,6 +6104,1669 @@ class CaptureRulesCompanion extends UpdateCompanion<CaptureRuleRow> {
   }
 }
 
+class $ConnectionsTable extends Connections
+    with TableInfo<$ConnectionsTable, ConnectionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ConnectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _relationMeta = const VerificationMeta(
+    'relation',
+  );
+  @override
+  late final GeneratedColumn<String> relation = GeneratedColumn<String>(
+    'relation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _otherNamesMeta = const VerificationMeta(
+    'otherNames',
+  );
+  @override
+  late final GeneratedColumn<String> otherNames = GeneratedColumn<String>(
+    'other_names',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _correctionIdMeta = const VerificationMeta(
+    'correctionId',
+  );
+  @override
+  late final GeneratedColumn<String> correctionId = GeneratedColumn<String>(
+    'correction_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _isDeletedMeta = const VerificationMeta(
+    'isDeleted',
+  );
+  @override
+  late final GeneratedColumn<bool> isDeleted = GeneratedColumn<bool>(
+    'is_deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    relation,
+    otherNames,
+    source,
+    correctionId,
+    enabled,
+    isDeleted,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'connections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ConnectionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('relation')) {
+      context.handle(
+        _relationMeta,
+        relation.isAcceptableOrUnknown(data['relation']!, _relationMeta),
+      );
+    }
+    if (data.containsKey('other_names')) {
+      context.handle(
+        _otherNamesMeta,
+        otherNames.isAcceptableOrUnknown(data['other_names']!, _otherNamesMeta),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('correction_id')) {
+      context.handle(
+        _correctionIdMeta,
+        correctionId.isAcceptableOrUnknown(
+          data['correction_id']!,
+          _correctionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('is_deleted')) {
+      context.handle(
+        _isDeletedMeta,
+        isDeleted.isAcceptableOrUnknown(data['is_deleted']!, _isDeletedMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ConnectionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ConnectionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      relation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}relation'],
+      ),
+      otherNames: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}other_names'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      correctionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}correction_id'],
+      ),
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ConnectionsTable createAlias(String alias) {
+    return $ConnectionsTable(attachedDatabase, alias);
+  }
+}
+
+class ConnectionRow extends DataClass implements Insertable<ConnectionRow> {
+  final String id;
+
+  /// As the user writes it: "Sameer".
+  final String name;
+
+  /// What they are to the user, if said: "father".
+  final String? relation;
+
+  /// Other names as a JSON list of strings: ["Dad", "Abba"].
+  final String otherNames;
+
+  /// RuleSource.dbName: learned, or added or edited by the user.
+  final String source;
+
+  /// The correction that taught a learned connection, so its Undo removes
+  /// it.
+  final String? correctionId;
+  final bool enabled;
+  final bool isDeleted;
+  final int createdAt;
+  final int updatedAt;
+  const ConnectionRow({
+    required this.id,
+    required this.name,
+    this.relation,
+    required this.otherNames,
+    required this.source,
+    this.correctionId,
+    required this.enabled,
+    required this.isDeleted,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || relation != null) {
+      map['relation'] = Variable<String>(relation);
+    }
+    map['other_names'] = Variable<String>(otherNames);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || correctionId != null) {
+      map['correction_id'] = Variable<String>(correctionId);
+    }
+    map['enabled'] = Variable<bool>(enabled);
+    map['is_deleted'] = Variable<bool>(isDeleted);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  ConnectionsCompanion toCompanion(bool nullToAbsent) {
+    return ConnectionsCompanion(
+      id: Value(id),
+      name: Value(name),
+      relation: relation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(relation),
+      otherNames: Value(otherNames),
+      source: Value(source),
+      correctionId: correctionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctionId),
+      enabled: Value(enabled),
+      isDeleted: Value(isDeleted),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ConnectionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ConnectionRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      relation: serializer.fromJson<String?>(json['relation']),
+      otherNames: serializer.fromJson<String>(json['otherNames']),
+      source: serializer.fromJson<String>(json['source']),
+      correctionId: serializer.fromJson<String?>(json['correctionId']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      isDeleted: serializer.fromJson<bool>(json['isDeleted']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'relation': serializer.toJson<String?>(relation),
+      'otherNames': serializer.toJson<String>(otherNames),
+      'source': serializer.toJson<String>(source),
+      'correctionId': serializer.toJson<String?>(correctionId),
+      'enabled': serializer.toJson<bool>(enabled),
+      'isDeleted': serializer.toJson<bool>(isDeleted),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  ConnectionRow copyWith({
+    String? id,
+    String? name,
+    Value<String?> relation = const Value.absent(),
+    String? otherNames,
+    String? source,
+    Value<String?> correctionId = const Value.absent(),
+    bool? enabled,
+    bool? isDeleted,
+    int? createdAt,
+    int? updatedAt,
+  }) => ConnectionRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    relation: relation.present ? relation.value : this.relation,
+    otherNames: otherNames ?? this.otherNames,
+    source: source ?? this.source,
+    correctionId: correctionId.present ? correctionId.value : this.correctionId,
+    enabled: enabled ?? this.enabled,
+    isDeleted: isDeleted ?? this.isDeleted,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ConnectionRow copyWithCompanion(ConnectionsCompanion data) {
+    return ConnectionRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      relation: data.relation.present ? data.relation.value : this.relation,
+      otherNames: data.otherNames.present
+          ? data.otherNames.value
+          : this.otherNames,
+      source: data.source.present ? data.source.value : this.source,
+      correctionId: data.correctionId.present
+          ? data.correctionId.value
+          : this.correctionId,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ConnectionRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('relation: $relation, ')
+          ..write('otherNames: $otherNames, ')
+          ..write('source: $source, ')
+          ..write('correctionId: $correctionId, ')
+          ..write('enabled: $enabled, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    relation,
+    otherNames,
+    source,
+    correctionId,
+    enabled,
+    isDeleted,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ConnectionRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.relation == this.relation &&
+          other.otherNames == this.otherNames &&
+          other.source == this.source &&
+          other.correctionId == this.correctionId &&
+          other.enabled == this.enabled &&
+          other.isDeleted == this.isDeleted &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ConnectionsCompanion extends UpdateCompanion<ConnectionRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> relation;
+  final Value<String> otherNames;
+  final Value<String> source;
+  final Value<String?> correctionId;
+  final Value<bool> enabled;
+  final Value<bool> isDeleted;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const ConnectionsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.relation = const Value.absent(),
+    this.otherNames = const Value.absent(),
+    this.source = const Value.absent(),
+    this.correctionId = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ConnectionsCompanion.insert({
+    required String id,
+    required String name,
+    this.relation = const Value.absent(),
+    this.otherNames = const Value.absent(),
+    required String source,
+    this.correctionId = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       source = Value(source),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ConnectionRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? relation,
+    Expression<String>? otherNames,
+    Expression<String>? source,
+    Expression<String>? correctionId,
+    Expression<bool>? enabled,
+    Expression<bool>? isDeleted,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (relation != null) 'relation': relation,
+      if (otherNames != null) 'other_names': otherNames,
+      if (source != null) 'source': source,
+      if (correctionId != null) 'correction_id': correctionId,
+      if (enabled != null) 'enabled': enabled,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ConnectionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? relation,
+    Value<String>? otherNames,
+    Value<String>? source,
+    Value<String?>? correctionId,
+    Value<bool>? enabled,
+    Value<bool>? isDeleted,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ConnectionsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      relation: relation ?? this.relation,
+      otherNames: otherNames ?? this.otherNames,
+      source: source ?? this.source,
+      correctionId: correctionId ?? this.correctionId,
+      enabled: enabled ?? this.enabled,
+      isDeleted: isDeleted ?? this.isDeleted,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (relation.present) {
+      map['relation'] = Variable<String>(relation.value);
+    }
+    if (otherNames.present) {
+      map['other_names'] = Variable<String>(otherNames.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (correctionId.present) {
+      map['correction_id'] = Variable<String>(correctionId.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<bool>(isDeleted.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ConnectionsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('relation: $relation, ')
+          ..write('otherNames: $otherNames, ')
+          ..write('source: $source, ')
+          ..write('correctionId: $correctionId, ')
+          ..write('enabled: $enabled, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ConnectionPlacesTable extends ConnectionPlaces
+    with TableInfo<$ConnectionPlacesTable, ConnectionPlaceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ConnectionPlacesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _connectionIdMeta = const VerificationMeta(
+    'connectionId',
+  );
+  @override
+  late final GeneratedColumn<String> connectionId = GeneratedColumn<String>(
+    'connection_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nodeIdMeta = const VerificationMeta('nodeId');
+  @override
+  late final GeneratedColumn<String> nodeId = GeneratedColumn<String>(
+    'node_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _correctionIdMeta = const VerificationMeta(
+    'correctionId',
+  );
+  @override
+  late final GeneratedColumn<String> correctionId = GeneratedColumn<String>(
+    'correction_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isDeletedMeta = const VerificationMeta(
+    'isDeleted',
+  );
+  @override
+  late final GeneratedColumn<bool> isDeleted = GeneratedColumn<bool>(
+    'is_deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    connectionId,
+    nodeId,
+    source,
+    correctionId,
+    isDeleted,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'connection_places';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ConnectionPlaceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('connection_id')) {
+      context.handle(
+        _connectionIdMeta,
+        connectionId.isAcceptableOrUnknown(
+          data['connection_id']!,
+          _connectionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_connectionIdMeta);
+    }
+    if (data.containsKey('node_id')) {
+      context.handle(
+        _nodeIdMeta,
+        nodeId.isAcceptableOrUnknown(data['node_id']!, _nodeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nodeIdMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('correction_id')) {
+      context.handle(
+        _correctionIdMeta,
+        correctionId.isAcceptableOrUnknown(
+          data['correction_id']!,
+          _correctionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_deleted')) {
+      context.handle(
+        _isDeletedMeta,
+        isDeleted.isAcceptableOrUnknown(data['is_deleted']!, _isDeletedMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ConnectionPlaceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ConnectionPlaceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      connectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}connection_id'],
+      )!,
+      nodeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}node_id'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      correctionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}correction_id'],
+      ),
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ConnectionPlacesTable createAlias(String alias) {
+    return $ConnectionPlacesTable(attachedDatabase, alias);
+  }
+}
+
+class ConnectionPlaceRow extends DataClass
+    implements Insertable<ConnectionPlaceRow> {
+  final String id;
+  final String connectionId;
+  final String nodeId;
+
+  /// RuleSource.dbName.
+  final String source;
+
+  /// The correction that taught a learned link, so its Undo removes it.
+  final String? correctionId;
+  final bool isDeleted;
+  final int createdAt;
+  final int updatedAt;
+  const ConnectionPlaceRow({
+    required this.id,
+    required this.connectionId,
+    required this.nodeId,
+    required this.source,
+    this.correctionId,
+    required this.isDeleted,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['connection_id'] = Variable<String>(connectionId);
+    map['node_id'] = Variable<String>(nodeId);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || correctionId != null) {
+      map['correction_id'] = Variable<String>(correctionId);
+    }
+    map['is_deleted'] = Variable<bool>(isDeleted);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  ConnectionPlacesCompanion toCompanion(bool nullToAbsent) {
+    return ConnectionPlacesCompanion(
+      id: Value(id),
+      connectionId: Value(connectionId),
+      nodeId: Value(nodeId),
+      source: Value(source),
+      correctionId: correctionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctionId),
+      isDeleted: Value(isDeleted),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ConnectionPlaceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ConnectionPlaceRow(
+      id: serializer.fromJson<String>(json['id']),
+      connectionId: serializer.fromJson<String>(json['connectionId']),
+      nodeId: serializer.fromJson<String>(json['nodeId']),
+      source: serializer.fromJson<String>(json['source']),
+      correctionId: serializer.fromJson<String?>(json['correctionId']),
+      isDeleted: serializer.fromJson<bool>(json['isDeleted']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'connectionId': serializer.toJson<String>(connectionId),
+      'nodeId': serializer.toJson<String>(nodeId),
+      'source': serializer.toJson<String>(source),
+      'correctionId': serializer.toJson<String?>(correctionId),
+      'isDeleted': serializer.toJson<bool>(isDeleted),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  ConnectionPlaceRow copyWith({
+    String? id,
+    String? connectionId,
+    String? nodeId,
+    String? source,
+    Value<String?> correctionId = const Value.absent(),
+    bool? isDeleted,
+    int? createdAt,
+    int? updatedAt,
+  }) => ConnectionPlaceRow(
+    id: id ?? this.id,
+    connectionId: connectionId ?? this.connectionId,
+    nodeId: nodeId ?? this.nodeId,
+    source: source ?? this.source,
+    correctionId: correctionId.present ? correctionId.value : this.correctionId,
+    isDeleted: isDeleted ?? this.isDeleted,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ConnectionPlaceRow copyWithCompanion(ConnectionPlacesCompanion data) {
+    return ConnectionPlaceRow(
+      id: data.id.present ? data.id.value : this.id,
+      connectionId: data.connectionId.present
+          ? data.connectionId.value
+          : this.connectionId,
+      nodeId: data.nodeId.present ? data.nodeId.value : this.nodeId,
+      source: data.source.present ? data.source.value : this.source,
+      correctionId: data.correctionId.present
+          ? data.correctionId.value
+          : this.correctionId,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ConnectionPlaceRow(')
+          ..write('id: $id, ')
+          ..write('connectionId: $connectionId, ')
+          ..write('nodeId: $nodeId, ')
+          ..write('source: $source, ')
+          ..write('correctionId: $correctionId, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    connectionId,
+    nodeId,
+    source,
+    correctionId,
+    isDeleted,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ConnectionPlaceRow &&
+          other.id == this.id &&
+          other.connectionId == this.connectionId &&
+          other.nodeId == this.nodeId &&
+          other.source == this.source &&
+          other.correctionId == this.correctionId &&
+          other.isDeleted == this.isDeleted &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ConnectionPlacesCompanion extends UpdateCompanion<ConnectionPlaceRow> {
+  final Value<String> id;
+  final Value<String> connectionId;
+  final Value<String> nodeId;
+  final Value<String> source;
+  final Value<String?> correctionId;
+  final Value<bool> isDeleted;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const ConnectionPlacesCompanion({
+    this.id = const Value.absent(),
+    this.connectionId = const Value.absent(),
+    this.nodeId = const Value.absent(),
+    this.source = const Value.absent(),
+    this.correctionId = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ConnectionPlacesCompanion.insert({
+    required String id,
+    required String connectionId,
+    required String nodeId,
+    required String source,
+    this.correctionId = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       connectionId = Value(connectionId),
+       nodeId = Value(nodeId),
+       source = Value(source),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ConnectionPlaceRow> custom({
+    Expression<String>? id,
+    Expression<String>? connectionId,
+    Expression<String>? nodeId,
+    Expression<String>? source,
+    Expression<String>? correctionId,
+    Expression<bool>? isDeleted,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (connectionId != null) 'connection_id': connectionId,
+      if (nodeId != null) 'node_id': nodeId,
+      if (source != null) 'source': source,
+      if (correctionId != null) 'correction_id': correctionId,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ConnectionPlacesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? connectionId,
+    Value<String>? nodeId,
+    Value<String>? source,
+    Value<String?>? correctionId,
+    Value<bool>? isDeleted,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ConnectionPlacesCompanion(
+      id: id ?? this.id,
+      connectionId: connectionId ?? this.connectionId,
+      nodeId: nodeId ?? this.nodeId,
+      source: source ?? this.source,
+      correctionId: correctionId ?? this.correctionId,
+      isDeleted: isDeleted ?? this.isDeleted,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (connectionId.present) {
+      map['connection_id'] = Variable<String>(connectionId.value);
+    }
+    if (nodeId.present) {
+      map['node_id'] = Variable<String>(nodeId.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (correctionId.present) {
+      map['correction_id'] = Variable<String>(correctionId.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<bool>(isDeleted.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ConnectionPlacesCompanion(')
+          ..write('id: $id, ')
+          ..write('connectionId: $connectionId, ')
+          ..write('nodeId: $nodeId, ')
+          ..write('source: $source, ')
+          ..write('correctionId: $correctionId, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SpeechFixesTable extends SpeechFixes
+    with TableInfo<$SpeechFixesTable, SpeechFixRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SpeechFixesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _heardMeta = const VerificationMeta('heard');
+  @override
+  late final GeneratedColumn<String> heard = GeneratedColumn<String>(
+    'heard',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _meantMeta = const VerificationMeta('meant');
+  @override
+  late final GeneratedColumn<String> meant = GeneratedColumn<String>(
+    'meant',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _isDeletedMeta = const VerificationMeta(
+    'isDeleted',
+  );
+  @override
+  late final GeneratedColumn<bool> isDeleted = GeneratedColumn<bool>(
+    'is_deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    heard,
+    meant,
+    source,
+    enabled,
+    isDeleted,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'speech_fixes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SpeechFixRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('heard')) {
+      context.handle(
+        _heardMeta,
+        heard.isAcceptableOrUnknown(data['heard']!, _heardMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_heardMeta);
+    }
+    if (data.containsKey('meant')) {
+      context.handle(
+        _meantMeta,
+        meant.isAcceptableOrUnknown(data['meant']!, _meantMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_meantMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('is_deleted')) {
+      context.handle(
+        _isDeletedMeta,
+        isDeleted.isAcceptableOrUnknown(data['is_deleted']!, _isDeletedMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SpeechFixRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SpeechFixRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      heard: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}heard'],
+      )!,
+      meant: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meant'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SpeechFixesTable createAlias(String alias) {
+    return $SpeechFixesTable(attachedDatabase, alias);
+  }
+}
+
+class SpeechFixRow extends DataClass implements Insertable<SpeechFixRow> {
+  final String id;
+
+  /// Normalised words as recognised.
+  final String heard;
+
+  /// The words as the user wants them, case kept.
+  final String meant;
+
+  /// RuleSource.dbName.
+  final String source;
+  final bool enabled;
+  final bool isDeleted;
+  final int createdAt;
+  final int updatedAt;
+  const SpeechFixRow({
+    required this.id,
+    required this.heard,
+    required this.meant,
+    required this.source,
+    required this.enabled,
+    required this.isDeleted,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['heard'] = Variable<String>(heard);
+    map['meant'] = Variable<String>(meant);
+    map['source'] = Variable<String>(source);
+    map['enabled'] = Variable<bool>(enabled);
+    map['is_deleted'] = Variable<bool>(isDeleted);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  SpeechFixesCompanion toCompanion(bool nullToAbsent) {
+    return SpeechFixesCompanion(
+      id: Value(id),
+      heard: Value(heard),
+      meant: Value(meant),
+      source: Value(source),
+      enabled: Value(enabled),
+      isDeleted: Value(isDeleted),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SpeechFixRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SpeechFixRow(
+      id: serializer.fromJson<String>(json['id']),
+      heard: serializer.fromJson<String>(json['heard']),
+      meant: serializer.fromJson<String>(json['meant']),
+      source: serializer.fromJson<String>(json['source']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      isDeleted: serializer.fromJson<bool>(json['isDeleted']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'heard': serializer.toJson<String>(heard),
+      'meant': serializer.toJson<String>(meant),
+      'source': serializer.toJson<String>(source),
+      'enabled': serializer.toJson<bool>(enabled),
+      'isDeleted': serializer.toJson<bool>(isDeleted),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  SpeechFixRow copyWith({
+    String? id,
+    String? heard,
+    String? meant,
+    String? source,
+    bool? enabled,
+    bool? isDeleted,
+    int? createdAt,
+    int? updatedAt,
+  }) => SpeechFixRow(
+    id: id ?? this.id,
+    heard: heard ?? this.heard,
+    meant: meant ?? this.meant,
+    source: source ?? this.source,
+    enabled: enabled ?? this.enabled,
+    isDeleted: isDeleted ?? this.isDeleted,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SpeechFixRow copyWithCompanion(SpeechFixesCompanion data) {
+    return SpeechFixRow(
+      id: data.id.present ? data.id.value : this.id,
+      heard: data.heard.present ? data.heard.value : this.heard,
+      meant: data.meant.present ? data.meant.value : this.meant,
+      source: data.source.present ? data.source.value : this.source,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpeechFixRow(')
+          ..write('id: $id, ')
+          ..write('heard: $heard, ')
+          ..write('meant: $meant, ')
+          ..write('source: $source, ')
+          ..write('enabled: $enabled, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    heard,
+    meant,
+    source,
+    enabled,
+    isDeleted,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SpeechFixRow &&
+          other.id == this.id &&
+          other.heard == this.heard &&
+          other.meant == this.meant &&
+          other.source == this.source &&
+          other.enabled == this.enabled &&
+          other.isDeleted == this.isDeleted &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SpeechFixesCompanion extends UpdateCompanion<SpeechFixRow> {
+  final Value<String> id;
+  final Value<String> heard;
+  final Value<String> meant;
+  final Value<String> source;
+  final Value<bool> enabled;
+  final Value<bool> isDeleted;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const SpeechFixesCompanion({
+    this.id = const Value.absent(),
+    this.heard = const Value.absent(),
+    this.meant = const Value.absent(),
+    this.source = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SpeechFixesCompanion.insert({
+    required String id,
+    required String heard,
+    required String meant,
+    required String source,
+    this.enabled = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       heard = Value(heard),
+       meant = Value(meant),
+       source = Value(source),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<SpeechFixRow> custom({
+    Expression<String>? id,
+    Expression<String>? heard,
+    Expression<String>? meant,
+    Expression<String>? source,
+    Expression<bool>? enabled,
+    Expression<bool>? isDeleted,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (heard != null) 'heard': heard,
+      if (meant != null) 'meant': meant,
+      if (source != null) 'source': source,
+      if (enabled != null) 'enabled': enabled,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SpeechFixesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? heard,
+    Value<String>? meant,
+    Value<String>? source,
+    Value<bool>? enabled,
+    Value<bool>? isDeleted,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return SpeechFixesCompanion(
+      id: id ?? this.id,
+      heard: heard ?? this.heard,
+      meant: meant ?? this.meant,
+      source: source ?? this.source,
+      enabled: enabled ?? this.enabled,
+      isDeleted: isDeleted ?? this.isDeleted,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (heard.present) {
+      map['heard'] = Variable<String>(heard.value);
+    }
+    if (meant.present) {
+      map['meant'] = Variable<String>(meant.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<bool>(isDeleted.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpeechFixesCompanion(')
+          ..write('id: $id, ')
+          ..write('heard: $heard, ')
+          ..write('meant: $meant, ')
+          ..write('source: $source, ')
+          ..write('enabled: $enabled, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SahaiDatabase extends GeneratedDatabase {
   _$SahaiDatabase(QueryExecutor e) : super(e);
   $SahaiDatabaseManager get managers => $SahaiDatabaseManager(this);
@@ -6118,6 +7781,11 @@ abstract class _$SahaiDatabase extends GeneratedDatabase {
       $EventDailySummariesTable(this);
   late final $CorrectionsTable corrections = $CorrectionsTable(this);
   late final $CaptureRulesTable captureRules = $CaptureRulesTable(this);
+  late final $ConnectionsTable connections = $ConnectionsTable(this);
+  late final $ConnectionPlacesTable connectionPlaces = $ConnectionPlacesTable(
+    this,
+  );
+  late final $SpeechFixesTable speechFixes = $SpeechFixesTable(this);
   late final Index nodesParentStatusDeleted = Index(
     'nodes_parent_status_deleted',
     'CREATE INDEX nodes_parent_status_deleted ON nodes (parent_id, status, is_deleted)',
@@ -6138,6 +7806,10 @@ abstract class _$SahaiDatabase extends GeneratedDatabase {
     'corrections_capture',
     'CREATE INDEX corrections_capture ON corrections (capture_id)',
   );
+  late final Index connectionPlacesConnection = Index(
+    'connection_places_connection',
+    'CREATE INDEX connection_places_connection ON connection_places (connection_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6153,11 +7825,15 @@ abstract class _$SahaiDatabase extends GeneratedDatabase {
     eventDailySummaries,
     corrections,
     captureRules,
+    connections,
+    connectionPlaces,
+    speechFixes,
     nodesParentStatusDeleted,
     nodesSnoozeUntil,
     eventsOccurredAt,
     eventDailySummariesDay,
     correctionsCapture,
+    connectionPlacesConnection,
   ];
 }
 
@@ -9214,6 +10890,862 @@ typedef $$CaptureRulesTableProcessedTableManager =
       CaptureRuleRow,
       PrefetchHooks Function()
     >;
+typedef $$ConnectionsTableCreateCompanionBuilder =
+    ConnectionsCompanion Function({
+      required String id,
+      required String name,
+      Value<String?> relation,
+      Value<String> otherNames,
+      required String source,
+      Value<String?> correctionId,
+      Value<bool> enabled,
+      Value<bool> isDeleted,
+      required int createdAt,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ConnectionsTableUpdateCompanionBuilder =
+    ConnectionsCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String?> relation,
+      Value<String> otherNames,
+      Value<String> source,
+      Value<String?> correctionId,
+      Value<bool> enabled,
+      Value<bool> isDeleted,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$ConnectionsTableFilterComposer
+    extends Composer<_$SahaiDatabase, $ConnectionsTable> {
+  $$ConnectionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get relation => $composableBuilder(
+    column: $table.relation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get otherNames => $composableBuilder(
+    column: $table.otherNames,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get correctionId => $composableBuilder(
+    column: $table.correctionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ConnectionsTableOrderingComposer
+    extends Composer<_$SahaiDatabase, $ConnectionsTable> {
+  $$ConnectionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get relation => $composableBuilder(
+    column: $table.relation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get otherNames => $composableBuilder(
+    column: $table.otherNames,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get correctionId => $composableBuilder(
+    column: $table.correctionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ConnectionsTableAnnotationComposer
+    extends Composer<_$SahaiDatabase, $ConnectionsTable> {
+  $$ConnectionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get relation =>
+      $composableBuilder(column: $table.relation, builder: (column) => column);
+
+  GeneratedColumn<String> get otherNames => $composableBuilder(
+    column: $table.otherNames,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get correctionId => $composableBuilder(
+    column: $table.correctionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDeleted =>
+      $composableBuilder(column: $table.isDeleted, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ConnectionsTableTableManager
+    extends
+        RootTableManager<
+          _$SahaiDatabase,
+          $ConnectionsTable,
+          ConnectionRow,
+          $$ConnectionsTableFilterComposer,
+          $$ConnectionsTableOrderingComposer,
+          $$ConnectionsTableAnnotationComposer,
+          $$ConnectionsTableCreateCompanionBuilder,
+          $$ConnectionsTableUpdateCompanionBuilder,
+          (
+            ConnectionRow,
+            BaseReferences<_$SahaiDatabase, $ConnectionsTable, ConnectionRow>,
+          ),
+          ConnectionRow,
+          PrefetchHooks Function()
+        > {
+  $$ConnectionsTableTableManager(_$SahaiDatabase db, $ConnectionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ConnectionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ConnectionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ConnectionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> relation = const Value.absent(),
+                Value<String> otherNames = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> correctionId = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConnectionsCompanion(
+                id: id,
+                name: name,
+                relation: relation,
+                otherNames: otherNames,
+                source: source,
+                correctionId: correctionId,
+                enabled: enabled,
+                isDeleted: isDeleted,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String?> relation = const Value.absent(),
+                Value<String> otherNames = const Value.absent(),
+                required String source,
+                Value<String?> correctionId = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ConnectionsCompanion.insert(
+                id: id,
+                name: name,
+                relation: relation,
+                otherNames: otherNames,
+                source: source,
+                correctionId: correctionId,
+                enabled: enabled,
+                isDeleted: isDeleted,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ConnectionsTable, ConnectionRow>(table),
+                  BaseReferences<
+                    _$SahaiDatabase,
+                    $ConnectionsTable,
+                    ConnectionRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ConnectionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SahaiDatabase,
+      $ConnectionsTable,
+      ConnectionRow,
+      $$ConnectionsTableFilterComposer,
+      $$ConnectionsTableOrderingComposer,
+      $$ConnectionsTableAnnotationComposer,
+      $$ConnectionsTableCreateCompanionBuilder,
+      $$ConnectionsTableUpdateCompanionBuilder,
+      (
+        ConnectionRow,
+        BaseReferences<_$SahaiDatabase, $ConnectionsTable, ConnectionRow>,
+      ),
+      ConnectionRow,
+      PrefetchHooks Function()
+    >;
+typedef $$ConnectionPlacesTableCreateCompanionBuilder =
+    ConnectionPlacesCompanion Function({
+      required String id,
+      required String connectionId,
+      required String nodeId,
+      required String source,
+      Value<String?> correctionId,
+      Value<bool> isDeleted,
+      required int createdAt,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ConnectionPlacesTableUpdateCompanionBuilder =
+    ConnectionPlacesCompanion Function({
+      Value<String> id,
+      Value<String> connectionId,
+      Value<String> nodeId,
+      Value<String> source,
+      Value<String?> correctionId,
+      Value<bool> isDeleted,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$ConnectionPlacesTableFilterComposer
+    extends Composer<_$SahaiDatabase, $ConnectionPlacesTable> {
+  $$ConnectionPlacesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get connectionId => $composableBuilder(
+    column: $table.connectionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nodeId => $composableBuilder(
+    column: $table.nodeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get correctionId => $composableBuilder(
+    column: $table.correctionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ConnectionPlacesTableOrderingComposer
+    extends Composer<_$SahaiDatabase, $ConnectionPlacesTable> {
+  $$ConnectionPlacesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get connectionId => $composableBuilder(
+    column: $table.connectionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nodeId => $composableBuilder(
+    column: $table.nodeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get correctionId => $composableBuilder(
+    column: $table.correctionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ConnectionPlacesTableAnnotationComposer
+    extends Composer<_$SahaiDatabase, $ConnectionPlacesTable> {
+  $$ConnectionPlacesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get connectionId => $composableBuilder(
+    column: $table.connectionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nodeId =>
+      $composableBuilder(column: $table.nodeId, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get correctionId => $composableBuilder(
+    column: $table.correctionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isDeleted =>
+      $composableBuilder(column: $table.isDeleted, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ConnectionPlacesTableTableManager
+    extends
+        RootTableManager<
+          _$SahaiDatabase,
+          $ConnectionPlacesTable,
+          ConnectionPlaceRow,
+          $$ConnectionPlacesTableFilterComposer,
+          $$ConnectionPlacesTableOrderingComposer,
+          $$ConnectionPlacesTableAnnotationComposer,
+          $$ConnectionPlacesTableCreateCompanionBuilder,
+          $$ConnectionPlacesTableUpdateCompanionBuilder,
+          (
+            ConnectionPlaceRow,
+            BaseReferences<
+              _$SahaiDatabase,
+              $ConnectionPlacesTable,
+              ConnectionPlaceRow
+            >,
+          ),
+          ConnectionPlaceRow,
+          PrefetchHooks Function()
+        > {
+  $$ConnectionPlacesTableTableManager(
+    _$SahaiDatabase db,
+    $ConnectionPlacesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ConnectionPlacesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ConnectionPlacesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ConnectionPlacesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> connectionId = const Value.absent(),
+                Value<String> nodeId = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> correctionId = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConnectionPlacesCompanion(
+                id: id,
+                connectionId: connectionId,
+                nodeId: nodeId,
+                source: source,
+                correctionId: correctionId,
+                isDeleted: isDeleted,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String connectionId,
+                required String nodeId,
+                required String source,
+                Value<String?> correctionId = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ConnectionPlacesCompanion.insert(
+                id: id,
+                connectionId: connectionId,
+                nodeId: nodeId,
+                source: source,
+                correctionId: correctionId,
+                isDeleted: isDeleted,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ConnectionPlacesTable, ConnectionPlaceRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$SahaiDatabase,
+                    $ConnectionPlacesTable,
+                    ConnectionPlaceRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ConnectionPlacesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SahaiDatabase,
+      $ConnectionPlacesTable,
+      ConnectionPlaceRow,
+      $$ConnectionPlacesTableFilterComposer,
+      $$ConnectionPlacesTableOrderingComposer,
+      $$ConnectionPlacesTableAnnotationComposer,
+      $$ConnectionPlacesTableCreateCompanionBuilder,
+      $$ConnectionPlacesTableUpdateCompanionBuilder,
+      (
+        ConnectionPlaceRow,
+        BaseReferences<
+          _$SahaiDatabase,
+          $ConnectionPlacesTable,
+          ConnectionPlaceRow
+        >,
+      ),
+      ConnectionPlaceRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SpeechFixesTableCreateCompanionBuilder =
+    SpeechFixesCompanion Function({
+      required String id,
+      required String heard,
+      required String meant,
+      required String source,
+      Value<bool> enabled,
+      Value<bool> isDeleted,
+      required int createdAt,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$SpeechFixesTableUpdateCompanionBuilder =
+    SpeechFixesCompanion Function({
+      Value<String> id,
+      Value<String> heard,
+      Value<String> meant,
+      Value<String> source,
+      Value<bool> enabled,
+      Value<bool> isDeleted,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$SpeechFixesTableFilterComposer
+    extends Composer<_$SahaiDatabase, $SpeechFixesTable> {
+  $$SpeechFixesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get heard => $composableBuilder(
+    column: $table.heard,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get meant => $composableBuilder(
+    column: $table.meant,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SpeechFixesTableOrderingComposer
+    extends Composer<_$SahaiDatabase, $SpeechFixesTable> {
+  $$SpeechFixesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get heard => $composableBuilder(
+    column: $table.heard,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get meant => $composableBuilder(
+    column: $table.meant,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SpeechFixesTableAnnotationComposer
+    extends Composer<_$SahaiDatabase, $SpeechFixesTable> {
+  $$SpeechFixesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get heard =>
+      $composableBuilder(column: $table.heard, builder: (column) => column);
+
+  GeneratedColumn<String> get meant =>
+      $composableBuilder(column: $table.meant, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDeleted =>
+      $composableBuilder(column: $table.isDeleted, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$SpeechFixesTableTableManager
+    extends
+        RootTableManager<
+          _$SahaiDatabase,
+          $SpeechFixesTable,
+          SpeechFixRow,
+          $$SpeechFixesTableFilterComposer,
+          $$SpeechFixesTableOrderingComposer,
+          $$SpeechFixesTableAnnotationComposer,
+          $$SpeechFixesTableCreateCompanionBuilder,
+          $$SpeechFixesTableUpdateCompanionBuilder,
+          (
+            SpeechFixRow,
+            BaseReferences<_$SahaiDatabase, $SpeechFixesTable, SpeechFixRow>,
+          ),
+          SpeechFixRow,
+          PrefetchHooks Function()
+        > {
+  $$SpeechFixesTableTableManager(_$SahaiDatabase db, $SpeechFixesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SpeechFixesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SpeechFixesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SpeechFixesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> heard = const Value.absent(),
+                Value<String> meant = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SpeechFixesCompanion(
+                id: id,
+                heard: heard,
+                meant: meant,
+                source: source,
+                enabled: enabled,
+                isDeleted: isDeleted,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String heard,
+                required String meant,
+                required String source,
+                Value<bool> enabled = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SpeechFixesCompanion.insert(
+                id: id,
+                heard: heard,
+                meant: meant,
+                source: source,
+                enabled: enabled,
+                isDeleted: isDeleted,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SpeechFixesTable, SpeechFixRow>(table),
+                  BaseReferences<
+                    _$SahaiDatabase,
+                    $SpeechFixesTable,
+                    SpeechFixRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SpeechFixesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SahaiDatabase,
+      $SpeechFixesTable,
+      SpeechFixRow,
+      $$SpeechFixesTableFilterComposer,
+      $$SpeechFixesTableOrderingComposer,
+      $$SpeechFixesTableAnnotationComposer,
+      $$SpeechFixesTableCreateCompanionBuilder,
+      $$SpeechFixesTableUpdateCompanionBuilder,
+      (
+        SpeechFixRow,
+        BaseReferences<_$SahaiDatabase, $SpeechFixesTable, SpeechFixRow>,
+      ),
+      SpeechFixRow,
+      PrefetchHooks Function()
+    >;
 
 class $SahaiDatabaseManager {
   final _$SahaiDatabase _db;
@@ -9238,4 +11770,10 @@ class $SahaiDatabaseManager {
       $$CorrectionsTableTableManager(_db, _db.corrections);
   $$CaptureRulesTableTableManager get captureRules =>
       $$CaptureRulesTableTableManager(_db, _db.captureRules);
+  $$ConnectionsTableTableManager get connections =>
+      $$ConnectionsTableTableManager(_db, _db.connections);
+  $$ConnectionPlacesTableTableManager get connectionPlaces =>
+      $$ConnectionPlacesTableTableManager(_db, _db.connectionPlaces);
+  $$SpeechFixesTableTableManager get speechFixes =>
+      $$SpeechFixesTableTableManager(_db, _db.speechFixes);
 }
