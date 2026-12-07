@@ -101,7 +101,7 @@ void main() {
     });
   });
 
-  test('E-023 the activity log never holds the capture text', () async {
+  test('AT-144 E-023 the activity log never holds the capture text', () async {
     final capture = await captures.add('Send Aslam the rebrand invoice');
     final s = await suggestFor('Send Aslam the rebrand invoice');
     await acceptAsIs(s, captureId: capture);

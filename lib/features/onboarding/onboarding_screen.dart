@@ -13,10 +13,14 @@ import '../../shared/time.dart';
 import '../explorer/action_feedback.dart';
 import 'practice_view.dart';
 
-enum _Step { welcome, areas, project, subtasks, reveal, practice, finish }
+enum _Step { welcome, areas, project, subtasks, reveal, practice, finish, mind }
 
 /// Onboarding (PRD 8.1, M7 frames 1 to 9). The user makes their first areas,
 /// project, task and two subtasks from real work; there is no sample data.
+///
+/// Smart capture (M9) adds a quicker start: "What's on your mind?" saves a
+/// capture and opens the Capture tab, where Sahai's cards build the tree.
+/// The guided steps stay as "Set it up step by step".
 ///
 /// Each step saves when Next is tapped, through the normal node actions, so
 /// their `created` events are real. Back returns to an earlier step and
@@ -40,6 +44,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _task = TextEditingController();
   final _sub1 = TextEditingController();
   final _sub2 = TextEditingController();
+  final _mind = TextEditingController();
 
   // What has been saved so far: ids, and the titles they were saved with,
   // so going back and changing a field edits rather than creates.
@@ -69,6 +74,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _task,
     _sub1,
     _sub2,
+    _mind,
   ];
 
   void _changed() => setState(() {});
@@ -89,6 +95,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _Step.areas => _text(_area1).isNotEmpty,
     _Step.project => _text(_project).isNotEmpty && _text(_task).isNotEmpty,
     _Step.subtasks => _text(_sub1).isNotEmpty && _text(_sub2).isNotEmpty,
+    _Step.mind => _text(_mind).isNotEmpty,
     _ => true,
   };
 
@@ -206,10 +213,37 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (_step == _Step.welcome) return;
     FocusScope.of(context).unfocus();
     setState(
-      () => _step = _step == _Step.finish
-          ? _Step.reveal
-          : _Step.values[_step.index - 1],
+      () => _step = switch (_step) {
+        _Step.finish => _Step.reveal,
+        _Step.mind => _Step.welcome,
+        _ => _Step.values[_step.index - 1],
+      },
     );
+  }
+
+  /// Saves what's on the user's mind as a capture and opens Capture, where
+  /// Sahai's suggestion cards build the first domains, projects and tasks
+  /// (M9). Onboarding counts as done.
+  Future<void> _sortItOut() async {
+    if (_busy || !_canGoOn) return;
+    FocusScope.of(context).unfocus();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    final id = await runAction(
+      context,
+      () => ref.read(captureActionsProvider).add(_text(_mind)),
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (id == null) return;
+    await saveSettings(
+      ref.read(databaseProvider),
+      nowMillis: utcMillis(ref.read(clockProvider)),
+      onboardingDone: true,
+    );
+    if (!mounted) return;
+    context.go(Routes.capture);
+    messenger.showSnackBar(const SnackBar(content: Text(Strings.mindSaved)));
   }
 
   /// Skip and Go to my Summary: onboarding is done, and what was saved
@@ -275,7 +309,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _buttons() {
     final (String label, VoidCallback? onPressed) = switch (_step) {
-      _Step.welcome => (Strings.getStarted, _next),
+      _Step.welcome => (
+        Strings.startWithMind,
+        () {
+          setState(() => _step = _Step.mind);
+        },
+      ),
+      _Step.mind => (Strings.sortItOut, _canGoOn && !_busy ? _sortItOut : null),
       _Step.reveal => (Strings.tryIt, _next),
       _Step.finish => (Strings.goToSummary, _leave),
       _ => (Strings.next, _canGoOn && !_busy ? _next : null),
@@ -289,7 +329,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-      child: wide
+      child: _step == _Step.welcome
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                primary,
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: _next,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(64, 52),
+                  ),
+                  child: const Text(Strings.stepByStep),
+                ),
+              ],
+            )
+          : wide
           ? primary
           : Row(
               children: [
@@ -307,6 +363,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _content(BuildContext context) => switch (_step) {
     _Step.welcome => const _Welcome(),
+    _Step.mind => _MindPage(controller: _mind),
     _Step.areas => _StepPage(
       step: 1,
       title: Strings.areasTitle,
@@ -739,6 +796,48 @@ class _Finish extends StatelessWidget {
         _Note.rich(lead: Strings.oneMoreThing, text: Strings.signOffNote(task)),
         tick(Strings.practiceUndone(first)),
         tick(Strings.addTheRest),
+      ],
+    );
+  }
+}
+
+/// "What's on your mind?" (M9): one box for everything, sorted by Sahai's
+/// cards in Capture.
+class _MindPage extends StatelessWidget {
+  const _MindPage({required this.controller});
+
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(Strings.mindTitle, style: theme.textTheme.headlineSmall),
+        ),
+        const SizedBox(height: 12),
+        Text(Strings.mindBody, style: theme.textTheme.bodyLarge),
+        const SizedBox(height: 16),
+        TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 5,
+          maxLines: 10,
+          keyboardType: TextInputType.multiline,
+          textInputAction: TextInputAction.newline,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            labelText: Strings.mindTitle,
+            hintText: Strings.mindHint,
+            alignLabelWithHint: true,
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 16),
+        const _Note(Strings.mindNote),
       ],
     );
   }

@@ -674,7 +674,7 @@ abstract final class Strings {
   static const privacyPolicyHint = 'What Sahai keeps, and where';
   static const privacyWebAddress = 'finusam.github.io/SAHAI/privacy';
   static const privacyUpdated =
-      'Version 0.8.0, December 2026. Also at $privacyWebAddress';
+      'Version 0.9.0, December 2026. Also at $privacyWebAddress';
   static const privacySummary =
       'Sahai keeps what you write on your phone, and sends nothing anywhere.';
 
@@ -688,6 +688,18 @@ abstract final class Strings {
             'log of what you did with them (such as done, set aside or '
             "skipped), used for the app's own features. All of it is in one "
             'database on this phone.',
+      ],
+    ),
+    (
+      'Smart capture',
+      [
+        'Sahai suggests where each captured thought goes with a model that '
+            'runs on this phone, not on a server.',
+        'It learns from what you accept, change or dismiss. It keeps the text '
+            'of each piece with where it went, and the rules it learned, in '
+            'the same database as everything else.',
+        'Settings › What Sahai has learned shows those rules, and can make '
+            'Sahai forget all it learned.',
       ],
     ),
     (
@@ -759,15 +771,29 @@ abstract final class Strings {
   static const skip = 'Skip';
   static const next = 'Next';
   static const backButton = 'Back';
-  static const getStarted = 'Get started';
+  static const startWithMind = "Tell Sahai what's on your mind";
+  static const stepByStep = 'Set it up step by step';
   static const welcomeTitle = 'Welcome to Sahai';
   static const welcomeBody1 =
       'Sahai shows you one next step at a time, so a long list never buries '
       'what to do now.';
   static const welcomeBody2 =
-      "Let's set up your first project from real work you have on right "
-      "now. It takes about two minutes, and there's no sample data to clear "
-      'away afterwards.';
+      "Start with what's on your mind and Sahai suggests where each thing "
+      'goes, or set up your first project step by step. Either way it is your '
+      "real work, with no sample data to clear away afterwards.";
+  static const mindTitle = "What's on your mind?";
+  static const mindBody =
+      'Type everything you need to do, as it comes: one per line, or in '
+      'sentences. Sahai suggests a place for each, and learns from what you '
+      'change.';
+  static const mindHint =
+      'Email Aslam about the quote, book the dentist, renew the car '
+      'insurance…';
+  static const mindNote =
+      'Sahai works it out on this phone. Nothing you type is sent anywhere.';
+  static const sortItOut = 'Sort it out';
+  static const mindSaved =
+      'Accept or change each suggestion. Each change teaches Sahai.';
   static const welcomeNote =
       "Skip any step. Anything you've added by then is kept. You can replay "
       'this from Settings.';

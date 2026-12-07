@@ -427,3 +427,147 @@ Changes and clarifications to [`PRD.md`](PRD.md) that the owner has approved but
 - Letting each item choose when it is reminded covers deadlines that need notice days ahead, such as renewing a passport, while the on-the-day follow-up keeps an early reminder from being the only one.
 
 **Affects:** new tests AT-128 (set and clear a due date), AT-129 (the reminder gets through a set-aside area), AT-130 (an early reminder and the follow-up on the day), AT-131 (due labels, and completing removes them), AT-132 (a due date from a capture) and AT-133 (the `due_changed` event). AT-079 and AT-080 are unchanged.
+
+---
+
+## E-020: Milestone M9 Smart capture comes before the Play release
+
+- **PRD section:** 16 (v1 Milestones), with 8.5 (Capture)
+- **Type:** Change of scope (adds a milestone to v1)
+- **Decided by:** FINUSAM, 2026-12-07 (the approved M9 plan: the app isn't ready for Play without it)
+- **Status:** Approved, not yet in PRD.md
+
+**Change**
+
+- v1 gains a ninth milestone, **M9 Smart capture (v0.9.0)**, built after M8's in-app work and before M8's Play steps:
+  - the upload key;
+  - the tag-triggered release;
+  - the Play testing track;
+  - the tester list.
+
+  Those steps wait for M9 and then finish M8's release as v1.0.0.
+- **M9 builds:**
+  - suggestions for every capture, using Sahai's own on-phone model (E-021);
+  - filing on its own at high trust (E-022);
+  - What Sahai has learned in Settings (E-023);
+  - a "What's on your mind?" start in onboarding.
+- **Done when:**
+  - a new user can go from an empty app to a filed tree through Capture's suggestions;
+  - fixes teach Sahai where things go;
+  - the M9 acceptance tests (AT-134 to AT-144) pass.
+- **Wireframes:** PRD 16's rule that wireframes are approved before a milestone starts is waived for M9. The approved plan describes the screens instead.
+- **Onboarding (PRD 8.1):**
+  - Welcome's main button is now "Tell Sahai what's on your mind": one box for everything, saved as a capture, after which the Capture tab opens with Sahai's cards. Onboarding counts as done.
+  - The four steps stay as "Set it up step by step", unchanged, so AT-105 to AT-108 still hold.
+  - "Future AI features are described in Settings › About, not in onboarding" no longer holds for this feature.
+
+**Reason**
+
+- The owner wants Sahai to start empty and build each person's structure from what they type, learning from every fix. Releasing without it would mean asking testers to learn the manual Create flow first.
+
+**Affects:** new tests AT-134 to AT-144. AT-105 to AT-108 are reached through "Set it up step by step".
+
+---
+
+## E-021: Capture suggests where things go, with Sahai's own model on the phone
+
+- **PRD section:** 8.5 (Capture), 11 (Phase 2: BYOK AI), 1 (Summary & Philosophy), 14 (Non-goals & Future scope)
+- **Type:** Change of scope (brings Phase 2's AI parsing into v1, done on the phone)
+- **Decided by:** FINUSAM, 2026-12-07 ("I want to use my own model"; decision record 0011)
+- **Status:** Approved, not yet in PRD.md
+
+**Change**
+
+- **What a capture shows.** Each capture is split into items: lines, bullets, ";", "and then", "also", and a comma or "and" before a to-do verb. Under the capture, each item gets a card proposing:
+  1. a domain;
+  2. a project or stream inside it;
+  3. for a task that belongs to an open task, that parent task.
+
+  Any level can be **new**. A new level's chip has a dashed outline and a "New" label, and nothing is made until the user accepts.
+- **The model.** Proposals come from Sahai's own placement model, written in plain Dart and run on the phone. There is no network, no API key and no model file. It uses, in order:
+  1. the user's rules (E-023);
+  2. a per-user word model built from the tree and from every past correction;
+  3. on an empty tree, the starter domains Work, Personal, Family, Health and Money as hints.
+
+  An existing domain with a starter's name or synonym is used instead of making a near-duplicate.
+- **The card.** Each card has:
+  - chips that open a picker with the existing places and "New…";
+  - Accept, Dismiss and Rename, each with Undo;
+  - Accept all when a capture has several items;
+  - "Looks like X, already there" with **Skip it** when a likely duplicate exists.
+- **When the capture leaves.** Once every item of a capture is filed, dismissed or skipped, the capture leaves the list, as Remove does. Undo brings it back.
+- **The manual flow stays.** Create, "Remove this capture?", Edit and Delete work as before (AT-097 to AT-104).
+- **Phase 2 still has BYOK AI** (PRD 11) for planning and voice. For this feature, the on-phone model replaces it, so v1 stays fully offline (CLAUDE.md, PRD 3).
+
+**Reason**
+
+- The task is narrow: split a thought into items, then relate each to what's already in the tree. A small model of the user's own choices does that without sending anything off the phone or asking for a key.
+- **PRD 11's "propose, never commit" still holds.** Proposals are cards the user accepts or edits. The one exception is in E-022.
+
+**Affects:** new tests AT-134 (cards and Accept), AT-135 (Undo), AT-136 (Dismiss and Skip it), AT-138 (past corrections teach), AT-140 (chips and picker), AT-141 (Accept all) and AT-143 (onboarding's start). AT-097 to AT-104 are unchanged.
+
+---
+
+## E-022: Sahai files on its own where it has earned trust, with Undo
+
+- **PRD section:** 11 (Propose, never commit), 8.6 (Settings), 1 (AI is non-destructive)
+- **Type:** Exception
+- **Decided by:** FINUSAM, 2026-12-07 (trust per domain, 90% or more over at least 10, files automatically with Undo)
+- **Status:** Approved, not yet in PRD.md
+
+**Change**
+
+- **Trust per domain** is the share of its last 20 placements that the user accepted as suggested:
+  - accepted unchanged, or filed on its own and not undone, count for it;
+  - edited, or filed and then undone, count against it;
+  - dismissed and skipped items don't count.
+- **When Sahai files on its own.** A domain with at least 10 counted placements and 90% or more of them right is trusted. When a capture is saved in the app, any item Sahai would place in a trusted domain is filed at once. A snackbar names the place ("Filed in Work › Website relaunch") and offers Undo.
+- **When it never does.** Sahai never files on its own when:
+  - a level would be new;
+  - the item looks like one already there;
+  - the setting is off.
+
+  In those cases the card stays.
+- **The switch.** Settings › What Sahai has learned has "File on its own when sure". It is on by default.
+
+**Reason**
+
+- Once Sahai is reliably right somewhere, asking every time is the friction the feature exists to remove.
+- Undo, the existing-places-only rule and the switch keep it non-destructive, as PRD 1 asks.
+
+**Affects:** new test AT-137.
+
+---
+
+## E-023: What Sahai learns is stored on the phone and can be forgotten
+
+- **PRD section:** 9 (Activity Log), 10 (Data Model), 8.6 (Settings), 3 (Storage)
+- **Type:** Addition
+- **Decided by:** FINUSAM, 2026-12-07 (the correction log, rules and aliases in the M9 plan)
+- **Status:** Approved, not yet in PRD.md
+
+**Change**
+
+- **PRD 10, schema version 4.** A versioned, additive migration adds:
+  - **`corrections`:** one row per suggestion handled, with the item's text, the suggested path, the final path, the changed fields, the outcome (accepted, edited, dismissed, duplicate, auto_filed or undone), the nodes it made and the time;
+  - **`capture_rules`:** keyword rules ("text with Aslam goes to Work › Freelance") and aliases ("a new 'Office' means Work"), learned or added by the user. They point at nodes by id, so renames and moves keep them working, and a rule for a deleted node is ignored;
+  - **`settings.auto_file`.**
+- **What a fix teaches.**
+  - Moving an item to another domain or project turns a distinctive word in it into a keyword rule: a capitalised name, or a long word Sahai hasn't seen.
+  - Renaming a suggested new place, or swapping it for an existing one, records an alias.
+  - Undo removes what that fix taught.
+- **PRD 9** gains `suggestion_accepted`, `suggestion_edited`, `auto_filed`, `suggestion_dismissed` and `suggestion_undone`. Their payload holds ids and changed field names only, never the capture's text.
+- **Settings › What Sahai has learned** shows:
+  - the switch (E-022);
+  - how sure Sahai is in each domain;
+  - every rule, each of which can be switched off, deleted with Undo, or added by hand;
+  - **Forget what Sahai learned**, which asks first. It soft-deletes all corrections and learned rules, and keeps the rules the user added.
+- **The privacy policy** gains a Smart capture section saying the model runs on the phone and what it keeps.
+- **Backup.** Corrections live in the same database as captures, so Android's own backup covers them, as for all other data (PRD 3).
+
+**Reason**
+
+- Learning needs the history of what the user chose.
+- Keeping it on the phone, out of the activity log's payloads and erasable on request keeps PRD 3's and CLAUDE.md's privacy rules.
+
+**Affects:** new tests AT-139 (a fix teaches a rule that survives renames), AT-142 (What Sahai has learned) and AT-144 (no text in the log). AT-012 covers the migration from version 3 to 4.
