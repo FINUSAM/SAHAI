@@ -18,6 +18,7 @@ AppSettings settingsFromRow(SettingsRow? row) => row == null
         defaultLeadDays: row.defaultLeadDays,
         presetTimes: _presetTimes(row.presets),
         onboardingDone: row.onboardingDone,
+        autoFile: row.autoFile,
       );
 
 PresetTimes _presetTimes(String? json) {
@@ -59,6 +60,7 @@ Future<void> saveSettings(
   int? defaultLeadDays,
   PresetTimes? presetTimes,
   bool? onboardingDone,
+  bool? autoFile,
 }) {
   if (dayStartMinutes != null &&
       !AppSettings.dayStartChoices.contains(dayStartMinutes)) {
@@ -86,6 +88,7 @@ Future<void> saveSettings(
               presetTimes.isDefault ? null : jsonEncode(presetTimes.toJson()),
             ),
       onboardingDone: maybe(onboardingDone),
+      autoFile: maybe(autoFile),
       updatedAt: Value(nowMillis),
     ),
   );

@@ -11,6 +11,7 @@ class AppSettings {
     this.defaultLeadDays = defaultLeadDaysValue,
     this.presetTimes = const PresetTimes(),
     this.onboardingDone = false,
+    this.autoFile = true,
   });
 
   static const defaultReminderMinutes = 9 * 60;
@@ -38,4 +39,8 @@ class AppSettings {
 
   /// Whether onboarding was finished or skipped (PRD 8.1).
   final bool onboardingDone;
+
+  /// Smart capture may file on its own in a domain it's trusted in (M9,
+  /// E-022). On by default; Settings turns it off.
+  final bool autoFile;
 }

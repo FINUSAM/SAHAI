@@ -1,0 +1,383 @@
+{
+ "_note": "Made-up data for Smart capture's accuracy test (M9). Never real user tasks.",
+ "tree": [
+  {
+   "id": "work",
+   "type": "domain",
+   "title": "Work"
+  },
+  {
+   "id": "site",
+   "type": "project",
+   "title": "Website relaunch",
+   "parent": "work"
+  },
+  {
+   "id": "copy",
+   "type": "task",
+   "title": "Write the homepage copy",
+   "parent": "site"
+  },
+  {
+   "id": "pricing",
+   "type": "task",
+   "title": "Design the pricing page",
+   "parent": "site"
+  },
+  {
+   "id": "q4",
+   "type": "project",
+   "title": "Q4 sales report",
+   "parent": "work"
+  },
+  {
+   "id": "numbers",
+   "type": "task",
+   "title": "Collect regional numbers",
+   "parent": "q4"
+  },
+  {
+   "id": "hire",
+   "type": "project",
+   "title": "Hiring a designer",
+   "parent": "work"
+  },
+  {
+   "id": "admin",
+   "type": "stream",
+   "title": "Admin",
+   "parent": "work"
+  },
+  {
+   "id": "personal",
+   "type": "domain",
+   "title": "Personal"
+  },
+  {
+   "id": "goa",
+   "type": "project",
+   "title": "Goa trip",
+   "parent": "personal"
+  },
+  {
+   "id": "guitar",
+   "type": "project",
+   "title": "Learn guitar",
+   "parent": "personal"
+  },
+  {
+   "id": "errands",
+   "type": "stream",
+   "title": "Errands",
+   "parent": "personal"
+  },
+  {
+   "id": "family",
+   "type": "domain",
+   "title": "Family"
+  },
+  {
+   "id": "kids",
+   "type": "stream",
+   "title": "Kids",
+   "parent": "family"
+  },
+  {
+   "id": "mum",
+   "type": "project",
+   "title": "Mum's 60th birthday",
+   "parent": "family"
+  },
+  {
+   "id": "health",
+   "type": "domain",
+   "title": "Health"
+  },
+  {
+   "id": "appts",
+   "type": "stream",
+   "title": "Appointments",
+   "parent": "health"
+  },
+  {
+   "id": "marathon",
+   "type": "project",
+   "title": "Marathon training",
+   "parent": "health"
+  },
+  {
+   "id": "money",
+   "type": "domain",
+   "title": "Money"
+  },
+  {
+   "id": "bills",
+   "type": "stream",
+   "title": "Bills",
+   "parent": "money"
+  },
+  {
+   "id": "tax",
+   "type": "project",
+   "title": "Tax filing 2026",
+   "parent": "money"
+  },
+  {
+   "id": "freelance",
+   "type": "domain",
+   "title": "Freelance"
+  },
+  {
+   "id": "clients",
+   "type": "stream",
+   "title": "Clients",
+   "parent": "freelance"
+  },
+  {
+   "id": "acme",
+   "type": "project",
+   "title": "Acme rebrand",
+   "parent": "freelance"
+  }
+ ],
+ "cases": [
+  {
+   "input": "Email the designer about the website relaunch",
+   "expect": "Work › Website relaunch"
+  },
+  {
+   "input": "Fix the broken link on the website footer",
+   "expect": "Work › Website relaunch"
+  },
+  {
+   "input": "Update the pricing page copy",
+   "expect": "Work › Website relaunch"
+  },
+  {
+   "input": "Add the regional numbers to the sales report",
+   "expect": "Work › Q4 sales report"
+  },
+  {
+   "input": "Send the Q4 report to my manager",
+   "expect": "Work › Q4 sales report"
+  },
+  {
+   "input": "Prepare slides for the sales review",
+   "expect": "Work › Q4 sales report"
+  },
+  {
+   "input": "Shortlist designer portfolios",
+   "expect": "Work › Hiring a designer"
+  },
+  {
+   "input": "Schedule interviews for the designer role",
+   "expect": "Work › Hiring a designer"
+  },
+  {
+   "input": "Submit travel expenses",
+   "expect": "Work › Admin"
+  },
+  {
+   "input": "Book a meeting room for the team review",
+   "expect": "Work › Admin"
+  },
+  {
+   "input": "Book flights for the Goa trip",
+   "expect": "Personal › Goa trip"
+  },
+  {
+   "input": "Find a hotel in Goa near the beach",
+   "expect": "Personal › Goa trip"
+  },
+  {
+   "input": "Pack sunscreen for Goa",
+   "expect": "Personal › Goa trip"
+  },
+  {
+   "input": "Practise guitar chords for 20 minutes",
+   "expect": "Personal › Learn guitar"
+  },
+  {
+   "input": "Buy new guitar strings",
+   "expect": "Personal › Learn guitar"
+  },
+  {
+   "input": "Pick up the dry cleaning",
+   "expect": "Personal › Errands"
+  },
+  {
+   "input": "Return the library books",
+   "expect": "Personal › Errands"
+  },
+  {
+   "input": "Get the car serviced",
+   "expect": "Personal › Errands"
+  },
+  {
+   "input": "Renew passport",
+   "expect": "Personal › Errands"
+  },
+  {
+   "input": "Order the cake for mum's birthday",
+   "expect": "Family › Mum's 60th birthday"
+  },
+  {
+   "input": "Book a restaurant for mum's 60th",
+   "expect": "Family › Mum's 60th birthday"
+  },
+  {
+   "input": "Send invites for the birthday party",
+   "expect": "Family › Mum's 60th birthday"
+  },
+  {
+   "input": "Sign the school permission slip",
+   "expect": "Family › Kids"
+  },
+  {
+   "input": "Buy new school shoes for the kids",
+   "expect": "Family › Kids"
+  },
+  {
+   "input": "Help son with maths homework",
+   "expect": "Family › Kids"
+  },
+  {
+   "input": "Book a dentist appointment",
+   "expect": "Health › Appointments"
+  },
+  {
+   "input": "Get blood test results from the clinic",
+   "expect": "Health › Appointments"
+  },
+  {
+   "input": "Renew the eye glasses prescription",
+   "expect": "Health › Appointments"
+  },
+  {
+   "input": "Run 10k on Saturday",
+   "expect": "Health › Marathon training"
+  },
+  {
+   "input": "Buy running shoes",
+   "expect": "Health › Marathon training"
+  },
+  {
+   "input": "Plan the long run for the marathon",
+   "expect": "Health › Marathon training"
+  },
+  {
+   "input": "Stretch after marathon training",
+   "expect": "Health › Marathon training"
+  },
+  {
+   "input": "Pay the credit card bill",
+   "expect": "Money › Bills"
+  },
+  {
+   "input": "Pay the electricity bill",
+   "expect": "Money › Bills"
+  },
+  {
+   "input": "Set up autopay for the internet bill",
+   "expect": "Money › Bills"
+  },
+  {
+   "input": "Check the insurance premium due date",
+   "expect": "Money › Bills"
+  },
+  {
+   "input": "Collect Form 16 for tax filing",
+   "expect": "Money › Tax filing 2026"
+  },
+  {
+   "input": "Upload receipts for the tax return",
+   "expect": "Money › Tax filing 2026"
+  },
+  {
+   "input": "Send Acme the rebrand invoice",
+   "expect": "Freelance › Acme rebrand"
+  },
+  {
+   "input": "Share the new logo drafts with Acme",
+   "expect": "Freelance › Acme rebrand"
+  },
+  {
+   "input": "Follow up with clients about late payments",
+   "expect": "Freelance › Clients"
+  },
+  {
+   "input": "Reply to the new client enquiry",
+   "expect": "Freelance › Clients"
+  },
+  {
+   "input": "Quote for a new client website",
+   "expect": "Freelance › Clients"
+  }
+ ],
+ "coldStart": [
+  {
+   "input": "Email the designer",
+   "domain": "Work"
+  },
+  {
+   "input": "Book the dentist",
+   "domain": "Health"
+  },
+  {
+   "input": "Pay rent",
+   "domain": "Money"
+  },
+  {
+   "input": "Buy a birthday gift for my sister",
+   "domain": "Family"
+  },
+  {
+   "input": "Book a holiday trip",
+   "domain": "Personal"
+  },
+  {
+   "input": "Call the plumber",
+   "domain": "Family"
+  },
+  {
+   "input": "Prepare the client proposal",
+   "domain": "Work"
+  },
+  {
+   "input": "Go for a run",
+   "domain": "Health"
+  },
+  {
+   "input": "File taxes",
+   "domain": "Money"
+  },
+  {
+   "input": "Pick up kids from school",
+   "domain": "Family"
+  },
+  {
+   "input": "Renew my passport",
+   "domain": "Personal"
+  },
+  {
+   "input": "Review the contract",
+   "domain": "Work"
+  },
+  {
+   "input": "Transfer savings to the bank",
+   "domain": "Money"
+  },
+  {
+   "input": "Take vitamins",
+   "domain": "Health"
+  },
+  {
+   "input": "Plan the weekend trip",
+   "domain": "Personal"
+  },
+  {
+   "input": "Update the team roadmap",
+   "domain": "Work"
+  }
+ ]
+}

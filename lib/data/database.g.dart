@@ -3194,6 +3194,21 @@ class $SettingsTableTable extends SettingsTable
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _autoFileMeta = const VerificationMeta(
+    'autoFile',
+  );
+  @override
+  late final GeneratedColumn<bool> autoFile = GeneratedColumn<bool>(
+    'auto_file',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("auto_file" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _isDeletedMeta = const VerificationMeta(
     'isDeleted',
   );
@@ -3241,6 +3256,7 @@ class $SettingsTableTable extends SettingsTable
     reminderMinutes,
     defaultLeadDays,
     onboardingDone,
+    autoFile,
     isDeleted,
     createdAt,
     updatedAt,
@@ -3320,6 +3336,12 @@ class $SettingsTableTable extends SettingsTable
         ),
       );
     }
+    if (data.containsKey('auto_file')) {
+      context.handle(
+        _autoFileMeta,
+        autoFile.isAcceptableOrUnknown(data['auto_file']!, _autoFileMeta),
+      );
+    }
     if (data.containsKey('is_deleted')) {
       context.handle(
         _isDeletedMeta,
@@ -3383,6 +3405,10 @@ class $SettingsTableTable extends SettingsTable
         DriftSqlType.bool,
         data['${effectivePrefix}onboarding_done'],
       )!,
+      autoFile: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}auto_file'],
+      )!,
       isDeleted: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_deleted'],
@@ -3419,6 +3445,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final int reminderMinutes;
   final int defaultLeadDays;
   final bool onboardingDone;
+
+  /// Smart capture files on its own in trusted domains (schema v4, E-022).
+  final bool autoFile;
   final bool isDeleted;
   final int createdAt;
   final int updatedAt;
@@ -3431,6 +3460,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     required this.reminderMinutes,
     required this.defaultLeadDays,
     required this.onboardingDone,
+    required this.autoFile,
     required this.isDeleted,
     required this.createdAt,
     required this.updatedAt,
@@ -3448,6 +3478,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     map['reminder_minutes'] = Variable<int>(reminderMinutes);
     map['default_lead_days'] = Variable<int>(defaultLeadDays);
     map['onboarding_done'] = Variable<bool>(onboardingDone);
+    map['auto_file'] = Variable<bool>(autoFile);
     map['is_deleted'] = Variable<bool>(isDeleted);
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
@@ -3466,6 +3497,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       reminderMinutes: Value(reminderMinutes),
       defaultLeadDays: Value(defaultLeadDays),
       onboardingDone: Value(onboardingDone),
+      autoFile: Value(autoFile),
       isDeleted: Value(isDeleted),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -3488,6 +3520,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       reminderMinutes: serializer.fromJson<int>(json['reminderMinutes']),
       defaultLeadDays: serializer.fromJson<int>(json['defaultLeadDays']),
       onboardingDone: serializer.fromJson<bool>(json['onboardingDone']),
+      autoFile: serializer.fromJson<bool>(json['autoFile']),
       isDeleted: serializer.fromJson<bool>(json['isDeleted']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
@@ -3505,6 +3538,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       'reminderMinutes': serializer.toJson<int>(reminderMinutes),
       'defaultLeadDays': serializer.toJson<int>(defaultLeadDays),
       'onboardingDone': serializer.toJson<bool>(onboardingDone),
+      'autoFile': serializer.toJson<bool>(autoFile),
       'isDeleted': serializer.toJson<bool>(isDeleted),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
@@ -3520,6 +3554,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     int? reminderMinutes,
     int? defaultLeadDays,
     bool? onboardingDone,
+    bool? autoFile,
     bool? isDeleted,
     int? createdAt,
     int? updatedAt,
@@ -3532,6 +3567,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     reminderMinutes: reminderMinutes ?? this.reminderMinutes,
     defaultLeadDays: defaultLeadDays ?? this.defaultLeadDays,
     onboardingDone: onboardingDone ?? this.onboardingDone,
+    autoFile: autoFile ?? this.autoFile,
     isDeleted: isDeleted ?? this.isDeleted,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -3558,6 +3594,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       onboardingDone: data.onboardingDone.present
           ? data.onboardingDone.value
           : this.onboardingDone,
+      autoFile: data.autoFile.present ? data.autoFile.value : this.autoFile,
       isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -3575,6 +3612,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('reminderMinutes: $reminderMinutes, ')
           ..write('defaultLeadDays: $defaultLeadDays, ')
           ..write('onboardingDone: $onboardingDone, ')
+          ..write('autoFile: $autoFile, ')
           ..write('isDeleted: $isDeleted, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -3592,6 +3630,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     reminderMinutes,
     defaultLeadDays,
     onboardingDone,
+    autoFile,
     isDeleted,
     createdAt,
     updatedAt,
@@ -3608,6 +3647,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.reminderMinutes == this.reminderMinutes &&
           other.defaultLeadDays == this.defaultLeadDays &&
           other.onboardingDone == this.onboardingDone &&
+          other.autoFile == this.autoFile &&
           other.isDeleted == this.isDeleted &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -3622,6 +3662,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
   final Value<int> reminderMinutes;
   final Value<int> defaultLeadDays;
   final Value<bool> onboardingDone;
+  final Value<bool> autoFile;
   final Value<bool> isDeleted;
   final Value<int> createdAt;
   final Value<int> updatedAt;
@@ -3634,6 +3675,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     this.reminderMinutes = const Value.absent(),
     this.defaultLeadDays = const Value.absent(),
     this.onboardingDone = const Value.absent(),
+    this.autoFile = const Value.absent(),
     this.isDeleted = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -3647,6 +3689,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     this.reminderMinutes = const Value.absent(),
     this.defaultLeadDays = const Value.absent(),
     this.onboardingDone = const Value.absent(),
+    this.autoFile = const Value.absent(),
     this.isDeleted = const Value.absent(),
     required int createdAt,
     required int updatedAt,
@@ -3661,6 +3704,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     Expression<int>? reminderMinutes,
     Expression<int>? defaultLeadDays,
     Expression<bool>? onboardingDone,
+    Expression<bool>? autoFile,
     Expression<bool>? isDeleted,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
@@ -3675,6 +3719,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
       if (reminderMinutes != null) 'reminder_minutes': reminderMinutes,
       if (defaultLeadDays != null) 'default_lead_days': defaultLeadDays,
       if (onboardingDone != null) 'onboarding_done': onboardingDone,
+      if (autoFile != null) 'auto_file': autoFile,
       if (isDeleted != null) 'is_deleted': isDeleted,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -3690,6 +3735,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     Value<int>? reminderMinutes,
     Value<int>? defaultLeadDays,
     Value<bool>? onboardingDone,
+    Value<bool>? autoFile,
     Value<bool>? isDeleted,
     Value<int>? createdAt,
     Value<int>? updatedAt,
@@ -3703,6 +3749,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
       reminderMinutes: reminderMinutes ?? this.reminderMinutes,
       defaultLeadDays: defaultLeadDays ?? this.defaultLeadDays,
       onboardingDone: onboardingDone ?? this.onboardingDone,
+      autoFile: autoFile ?? this.autoFile,
       isDeleted: isDeleted ?? this.isDeleted,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -3736,6 +3783,9 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     if (onboardingDone.present) {
       map['onboarding_done'] = Variable<bool>(onboardingDone.value);
     }
+    if (autoFile.present) {
+      map['auto_file'] = Variable<bool>(autoFile.value);
+    }
     if (isDeleted.present) {
       map['is_deleted'] = Variable<bool>(isDeleted.value);
     }
@@ -3759,6 +3809,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
           ..write('reminderMinutes: $reminderMinutes, ')
           ..write('defaultLeadDays: $defaultLeadDays, ')
           ..write('onboardingDone: $onboardingDone, ')
+          ..write('autoFile: $autoFile, ')
           ..write('isDeleted: $isDeleted, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -4700,6 +4751,1359 @@ class EventDailySummariesCompanion
   }
 }
 
+class $CorrectionsTable extends Corrections
+    with TableInfo<$CorrectionsTable, CorrectionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CorrectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _captureIdMeta = const VerificationMeta(
+    'captureId',
+  );
+  @override
+  late final GeneratedColumn<String> captureId = GeneratedColumn<String>(
+    'capture_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _inputTextMeta = const VerificationMeta(
+    'inputText',
+  );
+  @override
+  late final GeneratedColumn<String> inputText = GeneratedColumn<String>(
+    'input_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _suggestedPathMeta = const VerificationMeta(
+    'suggestedPath',
+  );
+  @override
+  late final GeneratedColumn<String> suggestedPath = GeneratedColumn<String>(
+    'suggested_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _finalPathMeta = const VerificationMeta(
+    'finalPath',
+  );
+  @override
+  late final GeneratedColumn<String> finalPath = GeneratedColumn<String>(
+    'final_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _changedFieldsMeta = const VerificationMeta(
+    'changedFields',
+  );
+  @override
+  late final GeneratedColumn<String> changedFields = GeneratedColumn<String>(
+    'changed_fields',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _outcomeMeta = const VerificationMeta(
+    'outcome',
+  );
+  @override
+  late final GeneratedColumn<String> outcome = GeneratedColumn<String>(
+    'outcome',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdNodeIdsMeta = const VerificationMeta(
+    'createdNodeIds',
+  );
+  @override
+  late final GeneratedColumn<String> createdNodeIds = GeneratedColumn<String>(
+    'created_node_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _closedCaptureMeta = const VerificationMeta(
+    'closedCapture',
+  );
+  @override
+  late final GeneratedColumn<bool> closedCapture = GeneratedColumn<bool>(
+    'closed_capture',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("closed_capture" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isDeletedMeta = const VerificationMeta(
+    'isDeleted',
+  );
+  @override
+  late final GeneratedColumn<bool> isDeleted = GeneratedColumn<bool>(
+    'is_deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    captureId,
+    inputText,
+    suggestedPath,
+    finalPath,
+    changedFields,
+    outcome,
+    createdNodeIds,
+    closedCapture,
+    isDeleted,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'corrections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CorrectionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('capture_id')) {
+      context.handle(
+        _captureIdMeta,
+        captureId.isAcceptableOrUnknown(data['capture_id']!, _captureIdMeta),
+      );
+    }
+    if (data.containsKey('input_text')) {
+      context.handle(
+        _inputTextMeta,
+        inputText.isAcceptableOrUnknown(data['input_text']!, _inputTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_inputTextMeta);
+    }
+    if (data.containsKey('suggested_path')) {
+      context.handle(
+        _suggestedPathMeta,
+        suggestedPath.isAcceptableOrUnknown(
+          data['suggested_path']!,
+          _suggestedPathMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_suggestedPathMeta);
+    }
+    if (data.containsKey('final_path')) {
+      context.handle(
+        _finalPathMeta,
+        finalPath.isAcceptableOrUnknown(data['final_path']!, _finalPathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_finalPathMeta);
+    }
+    if (data.containsKey('changed_fields')) {
+      context.handle(
+        _changedFieldsMeta,
+        changedFields.isAcceptableOrUnknown(
+          data['changed_fields']!,
+          _changedFieldsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('outcome')) {
+      context.handle(
+        _outcomeMeta,
+        outcome.isAcceptableOrUnknown(data['outcome']!, _outcomeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_outcomeMeta);
+    }
+    if (data.containsKey('created_node_ids')) {
+      context.handle(
+        _createdNodeIdsMeta,
+        createdNodeIds.isAcceptableOrUnknown(
+          data['created_node_ids']!,
+          _createdNodeIdsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('closed_capture')) {
+      context.handle(
+        _closedCaptureMeta,
+        closedCapture.isAcceptableOrUnknown(
+          data['closed_capture']!,
+          _closedCaptureMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_deleted')) {
+      context.handle(
+        _isDeletedMeta,
+        isDeleted.isAcceptableOrUnknown(data['is_deleted']!, _isDeletedMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CorrectionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CorrectionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      captureId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}capture_id'],
+      ),
+      inputText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}input_text'],
+      )!,
+      suggestedPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}suggested_path'],
+      )!,
+      finalPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}final_path'],
+      )!,
+      changedFields: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}changed_fields'],
+      )!,
+      outcome: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}outcome'],
+      )!,
+      createdNodeIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_node_ids'],
+      )!,
+      closedCapture: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}closed_capture'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CorrectionsTable createAlias(String alias) {
+    return $CorrectionsTable(attachedDatabase, alias);
+  }
+}
+
+class CorrectionRow extends DataClass implements Insertable<CorrectionRow> {
+  final String id;
+  final String? captureId;
+  final String inputText;
+
+  /// JSON lists of `{type, id?, title}`, domain first (PathStep).
+  final String suggestedPath;
+  final String finalPath;
+
+  /// JSON list of the fields the user changed (ChangedField).
+  final String changedFields;
+
+  /// CorrectionOutcome.dbName.
+  final String outcome;
+
+  /// JSON list of the nodes this suggestion created, topmost first, which
+  /// Undo deletes.
+  final String createdNodeIds;
+
+  /// Whether filing this item finished its capture and took it off the
+  /// list, so Undo brings the capture back.
+  final bool closedCapture;
+  final bool isDeleted;
+  final int createdAt;
+  final int updatedAt;
+  const CorrectionRow({
+    required this.id,
+    this.captureId,
+    required this.inputText,
+    required this.suggestedPath,
+    required this.finalPath,
+    required this.changedFields,
+    required this.outcome,
+    required this.createdNodeIds,
+    required this.closedCapture,
+    required this.isDeleted,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || captureId != null) {
+      map['capture_id'] = Variable<String>(captureId);
+    }
+    map['input_text'] = Variable<String>(inputText);
+    map['suggested_path'] = Variable<String>(suggestedPath);
+    map['final_path'] = Variable<String>(finalPath);
+    map['changed_fields'] = Variable<String>(changedFields);
+    map['outcome'] = Variable<String>(outcome);
+    map['created_node_ids'] = Variable<String>(createdNodeIds);
+    map['closed_capture'] = Variable<bool>(closedCapture);
+    map['is_deleted'] = Variable<bool>(isDeleted);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  CorrectionsCompanion toCompanion(bool nullToAbsent) {
+    return CorrectionsCompanion(
+      id: Value(id),
+      captureId: captureId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(captureId),
+      inputText: Value(inputText),
+      suggestedPath: Value(suggestedPath),
+      finalPath: Value(finalPath),
+      changedFields: Value(changedFields),
+      outcome: Value(outcome),
+      createdNodeIds: Value(createdNodeIds),
+      closedCapture: Value(closedCapture),
+      isDeleted: Value(isDeleted),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory CorrectionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CorrectionRow(
+      id: serializer.fromJson<String>(json['id']),
+      captureId: serializer.fromJson<String?>(json['captureId']),
+      inputText: serializer.fromJson<String>(json['inputText']),
+      suggestedPath: serializer.fromJson<String>(json['suggestedPath']),
+      finalPath: serializer.fromJson<String>(json['finalPath']),
+      changedFields: serializer.fromJson<String>(json['changedFields']),
+      outcome: serializer.fromJson<String>(json['outcome']),
+      createdNodeIds: serializer.fromJson<String>(json['createdNodeIds']),
+      closedCapture: serializer.fromJson<bool>(json['closedCapture']),
+      isDeleted: serializer.fromJson<bool>(json['isDeleted']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'captureId': serializer.toJson<String?>(captureId),
+      'inputText': serializer.toJson<String>(inputText),
+      'suggestedPath': serializer.toJson<String>(suggestedPath),
+      'finalPath': serializer.toJson<String>(finalPath),
+      'changedFields': serializer.toJson<String>(changedFields),
+      'outcome': serializer.toJson<String>(outcome),
+      'createdNodeIds': serializer.toJson<String>(createdNodeIds),
+      'closedCapture': serializer.toJson<bool>(closedCapture),
+      'isDeleted': serializer.toJson<bool>(isDeleted),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  CorrectionRow copyWith({
+    String? id,
+    Value<String?> captureId = const Value.absent(),
+    String? inputText,
+    String? suggestedPath,
+    String? finalPath,
+    String? changedFields,
+    String? outcome,
+    String? createdNodeIds,
+    bool? closedCapture,
+    bool? isDeleted,
+    int? createdAt,
+    int? updatedAt,
+  }) => CorrectionRow(
+    id: id ?? this.id,
+    captureId: captureId.present ? captureId.value : this.captureId,
+    inputText: inputText ?? this.inputText,
+    suggestedPath: suggestedPath ?? this.suggestedPath,
+    finalPath: finalPath ?? this.finalPath,
+    changedFields: changedFields ?? this.changedFields,
+    outcome: outcome ?? this.outcome,
+    createdNodeIds: createdNodeIds ?? this.createdNodeIds,
+    closedCapture: closedCapture ?? this.closedCapture,
+    isDeleted: isDeleted ?? this.isDeleted,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  CorrectionRow copyWithCompanion(CorrectionsCompanion data) {
+    return CorrectionRow(
+      id: data.id.present ? data.id.value : this.id,
+      captureId: data.captureId.present ? data.captureId.value : this.captureId,
+      inputText: data.inputText.present ? data.inputText.value : this.inputText,
+      suggestedPath: data.suggestedPath.present
+          ? data.suggestedPath.value
+          : this.suggestedPath,
+      finalPath: data.finalPath.present ? data.finalPath.value : this.finalPath,
+      changedFields: data.changedFields.present
+          ? data.changedFields.value
+          : this.changedFields,
+      outcome: data.outcome.present ? data.outcome.value : this.outcome,
+      createdNodeIds: data.createdNodeIds.present
+          ? data.createdNodeIds.value
+          : this.createdNodeIds,
+      closedCapture: data.closedCapture.present
+          ? data.closedCapture.value
+          : this.closedCapture,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CorrectionRow(')
+          ..write('id: $id, ')
+          ..write('captureId: $captureId, ')
+          ..write('inputText: $inputText, ')
+          ..write('suggestedPath: $suggestedPath, ')
+          ..write('finalPath: $finalPath, ')
+          ..write('changedFields: $changedFields, ')
+          ..write('outcome: $outcome, ')
+          ..write('createdNodeIds: $createdNodeIds, ')
+          ..write('closedCapture: $closedCapture, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    captureId,
+    inputText,
+    suggestedPath,
+    finalPath,
+    changedFields,
+    outcome,
+    createdNodeIds,
+    closedCapture,
+    isDeleted,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CorrectionRow &&
+          other.id == this.id &&
+          other.captureId == this.captureId &&
+          other.inputText == this.inputText &&
+          other.suggestedPath == this.suggestedPath &&
+          other.finalPath == this.finalPath &&
+          other.changedFields == this.changedFields &&
+          other.outcome == this.outcome &&
+          other.createdNodeIds == this.createdNodeIds &&
+          other.closedCapture == this.closedCapture &&
+          other.isDeleted == this.isDeleted &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CorrectionsCompanion extends UpdateCompanion<CorrectionRow> {
+  final Value<String> id;
+  final Value<String?> captureId;
+  final Value<String> inputText;
+  final Value<String> suggestedPath;
+  final Value<String> finalPath;
+  final Value<String> changedFields;
+  final Value<String> outcome;
+  final Value<String> createdNodeIds;
+  final Value<bool> closedCapture;
+  final Value<bool> isDeleted;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const CorrectionsCompanion({
+    this.id = const Value.absent(),
+    this.captureId = const Value.absent(),
+    this.inputText = const Value.absent(),
+    this.suggestedPath = const Value.absent(),
+    this.finalPath = const Value.absent(),
+    this.changedFields = const Value.absent(),
+    this.outcome = const Value.absent(),
+    this.createdNodeIds = const Value.absent(),
+    this.closedCapture = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CorrectionsCompanion.insert({
+    required String id,
+    this.captureId = const Value.absent(),
+    required String inputText,
+    required String suggestedPath,
+    required String finalPath,
+    this.changedFields = const Value.absent(),
+    required String outcome,
+    this.createdNodeIds = const Value.absent(),
+    this.closedCapture = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       inputText = Value(inputText),
+       suggestedPath = Value(suggestedPath),
+       finalPath = Value(finalPath),
+       outcome = Value(outcome),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<CorrectionRow> custom({
+    Expression<String>? id,
+    Expression<String>? captureId,
+    Expression<String>? inputText,
+    Expression<String>? suggestedPath,
+    Expression<String>? finalPath,
+    Expression<String>? changedFields,
+    Expression<String>? outcome,
+    Expression<String>? createdNodeIds,
+    Expression<bool>? closedCapture,
+    Expression<bool>? isDeleted,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (captureId != null) 'capture_id': captureId,
+      if (inputText != null) 'input_text': inputText,
+      if (suggestedPath != null) 'suggested_path': suggestedPath,
+      if (finalPath != null) 'final_path': finalPath,
+      if (changedFields != null) 'changed_fields': changedFields,
+      if (outcome != null) 'outcome': outcome,
+      if (createdNodeIds != null) 'created_node_ids': createdNodeIds,
+      if (closedCapture != null) 'closed_capture': closedCapture,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CorrectionsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? captureId,
+    Value<String>? inputText,
+    Value<String>? suggestedPath,
+    Value<String>? finalPath,
+    Value<String>? changedFields,
+    Value<String>? outcome,
+    Value<String>? createdNodeIds,
+    Value<bool>? closedCapture,
+    Value<bool>? isDeleted,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return CorrectionsCompanion(
+      id: id ?? this.id,
+      captureId: captureId ?? this.captureId,
+      inputText: inputText ?? this.inputText,
+      suggestedPath: suggestedPath ?? this.suggestedPath,
+      finalPath: finalPath ?? this.finalPath,
+      changedFields: changedFields ?? this.changedFields,
+      outcome: outcome ?? this.outcome,
+      createdNodeIds: createdNodeIds ?? this.createdNodeIds,
+      closedCapture: closedCapture ?? this.closedCapture,
+      isDeleted: isDeleted ?? this.isDeleted,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (captureId.present) {
+      map['capture_id'] = Variable<String>(captureId.value);
+    }
+    if (inputText.present) {
+      map['input_text'] = Variable<String>(inputText.value);
+    }
+    if (suggestedPath.present) {
+      map['suggested_path'] = Variable<String>(suggestedPath.value);
+    }
+    if (finalPath.present) {
+      map['final_path'] = Variable<String>(finalPath.value);
+    }
+    if (changedFields.present) {
+      map['changed_fields'] = Variable<String>(changedFields.value);
+    }
+    if (outcome.present) {
+      map['outcome'] = Variable<String>(outcome.value);
+    }
+    if (createdNodeIds.present) {
+      map['created_node_ids'] = Variable<String>(createdNodeIds.value);
+    }
+    if (closedCapture.present) {
+      map['closed_capture'] = Variable<bool>(closedCapture.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<bool>(isDeleted.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CorrectionsCompanion(')
+          ..write('id: $id, ')
+          ..write('captureId: $captureId, ')
+          ..write('inputText: $inputText, ')
+          ..write('suggestedPath: $suggestedPath, ')
+          ..write('finalPath: $finalPath, ')
+          ..write('changedFields: $changedFields, ')
+          ..write('outcome: $outcome, ')
+          ..write('createdNodeIds: $createdNodeIds, ')
+          ..write('closedCapture: $closedCapture, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CaptureRulesTable extends CaptureRules
+    with TableInfo<$CaptureRulesTable, CaptureRuleRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CaptureRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _patternMeta = const VerificationMeta(
+    'pattern',
+  );
+  @override
+  late final GeneratedColumn<String> pattern = GeneratedColumn<String>(
+    'pattern',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nodeIdMeta = const VerificationMeta('nodeId');
+  @override
+  late final GeneratedColumn<String> nodeId = GeneratedColumn<String>(
+    'node_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _correctionIdMeta = const VerificationMeta(
+    'correctionId',
+  );
+  @override
+  late final GeneratedColumn<String> correctionId = GeneratedColumn<String>(
+    'correction_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _isDeletedMeta = const VerificationMeta(
+    'isDeleted',
+  );
+  @override
+  late final GeneratedColumn<bool> isDeleted = GeneratedColumn<bool>(
+    'is_deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    kind,
+    pattern,
+    nodeId,
+    source,
+    correctionId,
+    enabled,
+    isDeleted,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'capture_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CaptureRuleRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('pattern')) {
+      context.handle(
+        _patternMeta,
+        pattern.isAcceptableOrUnknown(data['pattern']!, _patternMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_patternMeta);
+    }
+    if (data.containsKey('node_id')) {
+      context.handle(
+        _nodeIdMeta,
+        nodeId.isAcceptableOrUnknown(data['node_id']!, _nodeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nodeIdMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('correction_id')) {
+      context.handle(
+        _correctionIdMeta,
+        correctionId.isAcceptableOrUnknown(
+          data['correction_id']!,
+          _correctionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('is_deleted')) {
+      context.handle(
+        _isDeletedMeta,
+        isDeleted.isAcceptableOrUnknown(data['is_deleted']!, _isDeletedMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CaptureRuleRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CaptureRuleRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      pattern: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pattern'],
+      )!,
+      nodeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}node_id'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      correctionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}correction_id'],
+      ),
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CaptureRulesTable createAlias(String alias) {
+    return $CaptureRulesTable(attachedDatabase, alias);
+  }
+}
+
+class CaptureRuleRow extends DataClass implements Insertable<CaptureRuleRow> {
+  final String id;
+
+  /// RuleKind.dbName.
+  final String kind;
+
+  /// Normalised words.
+  final String pattern;
+  final String nodeId;
+
+  /// RuleSource.dbName.
+  final String source;
+
+  /// The correction that taught a learned rule, so its Undo removes it.
+  final String? correctionId;
+  final bool enabled;
+  final bool isDeleted;
+  final int createdAt;
+  final int updatedAt;
+  const CaptureRuleRow({
+    required this.id,
+    required this.kind,
+    required this.pattern,
+    required this.nodeId,
+    required this.source,
+    this.correctionId,
+    required this.enabled,
+    required this.isDeleted,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['kind'] = Variable<String>(kind);
+    map['pattern'] = Variable<String>(pattern);
+    map['node_id'] = Variable<String>(nodeId);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || correctionId != null) {
+      map['correction_id'] = Variable<String>(correctionId);
+    }
+    map['enabled'] = Variable<bool>(enabled);
+    map['is_deleted'] = Variable<bool>(isDeleted);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  CaptureRulesCompanion toCompanion(bool nullToAbsent) {
+    return CaptureRulesCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      pattern: Value(pattern),
+      nodeId: Value(nodeId),
+      source: Value(source),
+      correctionId: correctionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctionId),
+      enabled: Value(enabled),
+      isDeleted: Value(isDeleted),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory CaptureRuleRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CaptureRuleRow(
+      id: serializer.fromJson<String>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      pattern: serializer.fromJson<String>(json['pattern']),
+      nodeId: serializer.fromJson<String>(json['nodeId']),
+      source: serializer.fromJson<String>(json['source']),
+      correctionId: serializer.fromJson<String?>(json['correctionId']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      isDeleted: serializer.fromJson<bool>(json['isDeleted']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'kind': serializer.toJson<String>(kind),
+      'pattern': serializer.toJson<String>(pattern),
+      'nodeId': serializer.toJson<String>(nodeId),
+      'source': serializer.toJson<String>(source),
+      'correctionId': serializer.toJson<String?>(correctionId),
+      'enabled': serializer.toJson<bool>(enabled),
+      'isDeleted': serializer.toJson<bool>(isDeleted),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  CaptureRuleRow copyWith({
+    String? id,
+    String? kind,
+    String? pattern,
+    String? nodeId,
+    String? source,
+    Value<String?> correctionId = const Value.absent(),
+    bool? enabled,
+    bool? isDeleted,
+    int? createdAt,
+    int? updatedAt,
+  }) => CaptureRuleRow(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    pattern: pattern ?? this.pattern,
+    nodeId: nodeId ?? this.nodeId,
+    source: source ?? this.source,
+    correctionId: correctionId.present ? correctionId.value : this.correctionId,
+    enabled: enabled ?? this.enabled,
+    isDeleted: isDeleted ?? this.isDeleted,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  CaptureRuleRow copyWithCompanion(CaptureRulesCompanion data) {
+    return CaptureRuleRow(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      pattern: data.pattern.present ? data.pattern.value : this.pattern,
+      nodeId: data.nodeId.present ? data.nodeId.value : this.nodeId,
+      source: data.source.present ? data.source.value : this.source,
+      correctionId: data.correctionId.present
+          ? data.correctionId.value
+          : this.correctionId,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CaptureRuleRow(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('pattern: $pattern, ')
+          ..write('nodeId: $nodeId, ')
+          ..write('source: $source, ')
+          ..write('correctionId: $correctionId, ')
+          ..write('enabled: $enabled, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    kind,
+    pattern,
+    nodeId,
+    source,
+    correctionId,
+    enabled,
+    isDeleted,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CaptureRuleRow &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.pattern == this.pattern &&
+          other.nodeId == this.nodeId &&
+          other.source == this.source &&
+          other.correctionId == this.correctionId &&
+          other.enabled == this.enabled &&
+          other.isDeleted == this.isDeleted &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CaptureRulesCompanion extends UpdateCompanion<CaptureRuleRow> {
+  final Value<String> id;
+  final Value<String> kind;
+  final Value<String> pattern;
+  final Value<String> nodeId;
+  final Value<String> source;
+  final Value<String?> correctionId;
+  final Value<bool> enabled;
+  final Value<bool> isDeleted;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const CaptureRulesCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.pattern = const Value.absent(),
+    this.nodeId = const Value.absent(),
+    this.source = const Value.absent(),
+    this.correctionId = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CaptureRulesCompanion.insert({
+    required String id,
+    required String kind,
+    required String pattern,
+    required String nodeId,
+    required String source,
+    this.correctionId = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       kind = Value(kind),
+       pattern = Value(pattern),
+       nodeId = Value(nodeId),
+       source = Value(source),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<CaptureRuleRow> custom({
+    Expression<String>? id,
+    Expression<String>? kind,
+    Expression<String>? pattern,
+    Expression<String>? nodeId,
+    Expression<String>? source,
+    Expression<String>? correctionId,
+    Expression<bool>? enabled,
+    Expression<bool>? isDeleted,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (pattern != null) 'pattern': pattern,
+      if (nodeId != null) 'node_id': nodeId,
+      if (source != null) 'source': source,
+      if (correctionId != null) 'correction_id': correctionId,
+      if (enabled != null) 'enabled': enabled,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CaptureRulesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? kind,
+    Value<String>? pattern,
+    Value<String>? nodeId,
+    Value<String>? source,
+    Value<String?>? correctionId,
+    Value<bool>? enabled,
+    Value<bool>? isDeleted,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return CaptureRulesCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      pattern: pattern ?? this.pattern,
+      nodeId: nodeId ?? this.nodeId,
+      source: source ?? this.source,
+      correctionId: correctionId ?? this.correctionId,
+      enabled: enabled ?? this.enabled,
+      isDeleted: isDeleted ?? this.isDeleted,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (pattern.present) {
+      map['pattern'] = Variable<String>(pattern.value);
+    }
+    if (nodeId.present) {
+      map['node_id'] = Variable<String>(nodeId.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (correctionId.present) {
+      map['correction_id'] = Variable<String>(correctionId.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<bool>(isDeleted.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CaptureRulesCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('pattern: $pattern, ')
+          ..write('nodeId: $nodeId, ')
+          ..write('source: $source, ')
+          ..write('correctionId: $correctionId, ')
+          ..write('enabled: $enabled, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SahaiDatabase extends GeneratedDatabase {
   _$SahaiDatabase(QueryExecutor e) : super(e);
   $SahaiDatabaseManager get managers => $SahaiDatabaseManager(this);
@@ -4712,6 +6116,8 @@ abstract class _$SahaiDatabase extends GeneratedDatabase {
   late final $SummaryVisibleTable summaryVisible = $SummaryVisibleTable(this);
   late final $EventDailySummariesTable eventDailySummaries =
       $EventDailySummariesTable(this);
+  late final $CorrectionsTable corrections = $CorrectionsTable(this);
+  late final $CaptureRulesTable captureRules = $CaptureRulesTable(this);
   late final Index nodesParentStatusDeleted = Index(
     'nodes_parent_status_deleted',
     'CREATE INDEX nodes_parent_status_deleted ON nodes (parent_id, status, is_deleted)',
@@ -4728,6 +6134,10 @@ abstract class _$SahaiDatabase extends GeneratedDatabase {
     'event_daily_summaries_day',
     'CREATE INDEX event_daily_summaries_day ON event_daily_summaries (day)',
   );
+  late final Index correctionsCapture = Index(
+    'corrections_capture',
+    'CREATE INDEX corrections_capture ON corrections (capture_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4741,10 +6151,13 @@ abstract class _$SahaiDatabase extends GeneratedDatabase {
     settingsTable,
     summaryVisible,
     eventDailySummaries,
+    corrections,
+    captureRules,
     nodesParentStatusDeleted,
     nodesSnoozeUntil,
     eventsOccurredAt,
     eventDailySummariesDay,
+    correctionsCapture,
   ];
 }
 
@@ -6281,6 +7694,7 @@ typedef $$SettingsTableTableCreateCompanionBuilder =
       Value<int> reminderMinutes,
       Value<int> defaultLeadDays,
       Value<bool> onboardingDone,
+      Value<bool> autoFile,
       Value<bool> isDeleted,
       required int createdAt,
       required int updatedAt,
@@ -6295,6 +7709,7 @@ typedef $$SettingsTableTableUpdateCompanionBuilder =
       Value<int> reminderMinutes,
       Value<int> defaultLeadDays,
       Value<bool> onboardingDone,
+      Value<bool> autoFile,
       Value<bool> isDeleted,
       Value<int> createdAt,
       Value<int> updatedAt,
@@ -6346,6 +7761,11 @@ class $$SettingsTableTableFilterComposer
 
   ColumnFilters<bool> get onboardingDone => $composableBuilder(
     column: $table.onboardingDone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get autoFile => $composableBuilder(
+    column: $table.autoFile,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6414,6 +7834,11 @@ class $$SettingsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get autoFile => $composableBuilder(
+    column: $table.autoFile,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isDeleted => $composableBuilder(
     column: $table.isDeleted,
     builder: (column) => ColumnOrderings(column),
@@ -6475,6 +7900,9 @@ class $$SettingsTableTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get autoFile =>
+      $composableBuilder(column: $table.autoFile, builder: (column) => column);
+
   GeneratedColumn<bool> get isDeleted =>
       $composableBuilder(column: $table.isDeleted, builder: (column) => column);
 
@@ -6526,6 +7954,7 @@ class $$SettingsTableTableTableManager
                 Value<int> reminderMinutes = const Value.absent(),
                 Value<int> defaultLeadDays = const Value.absent(),
                 Value<bool> onboardingDone = const Value.absent(),
+                Value<bool> autoFile = const Value.absent(),
                 Value<bool> isDeleted = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
@@ -6538,6 +7967,7 @@ class $$SettingsTableTableTableManager
                 reminderMinutes: reminderMinutes,
                 defaultLeadDays: defaultLeadDays,
                 onboardingDone: onboardingDone,
+                autoFile: autoFile,
                 isDeleted: isDeleted,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -6552,6 +7982,7 @@ class $$SettingsTableTableTableManager
                 Value<int> reminderMinutes = const Value.absent(),
                 Value<int> defaultLeadDays = const Value.absent(),
                 Value<bool> onboardingDone = const Value.absent(),
+                Value<bool> autoFile = const Value.absent(),
                 Value<bool> isDeleted = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
@@ -6564,6 +7995,7 @@ class $$SettingsTableTableTableManager
                 reminderMinutes: reminderMinutes,
                 defaultLeadDays: defaultLeadDays,
                 onboardingDone: onboardingDone,
+                autoFile: autoFile,
                 isDeleted: isDeleted,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -7126,6 +8558,662 @@ typedef $$EventDailySummariesTableProcessedTableManager =
       EventDailySummaryRow,
       PrefetchHooks Function()
     >;
+typedef $$CorrectionsTableCreateCompanionBuilder =
+    CorrectionsCompanion Function({
+      required String id,
+      Value<String?> captureId,
+      required String inputText,
+      required String suggestedPath,
+      required String finalPath,
+      Value<String> changedFields,
+      required String outcome,
+      Value<String> createdNodeIds,
+      Value<bool> closedCapture,
+      Value<bool> isDeleted,
+      required int createdAt,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$CorrectionsTableUpdateCompanionBuilder =
+    CorrectionsCompanion Function({
+      Value<String> id,
+      Value<String?> captureId,
+      Value<String> inputText,
+      Value<String> suggestedPath,
+      Value<String> finalPath,
+      Value<String> changedFields,
+      Value<String> outcome,
+      Value<String> createdNodeIds,
+      Value<bool> closedCapture,
+      Value<bool> isDeleted,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$CorrectionsTableFilterComposer
+    extends Composer<_$SahaiDatabase, $CorrectionsTable> {
+  $$CorrectionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get captureId => $composableBuilder(
+    column: $table.captureId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get inputText => $composableBuilder(
+    column: $table.inputText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get suggestedPath => $composableBuilder(
+    column: $table.suggestedPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get finalPath => $composableBuilder(
+    column: $table.finalPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get changedFields => $composableBuilder(
+    column: $table.changedFields,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdNodeIds => $composableBuilder(
+    column: $table.createdNodeIds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get closedCapture => $composableBuilder(
+    column: $table.closedCapture,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CorrectionsTableOrderingComposer
+    extends Composer<_$SahaiDatabase, $CorrectionsTable> {
+  $$CorrectionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get captureId => $composableBuilder(
+    column: $table.captureId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get inputText => $composableBuilder(
+    column: $table.inputText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get suggestedPath => $composableBuilder(
+    column: $table.suggestedPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get finalPath => $composableBuilder(
+    column: $table.finalPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get changedFields => $composableBuilder(
+    column: $table.changedFields,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdNodeIds => $composableBuilder(
+    column: $table.createdNodeIds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get closedCapture => $composableBuilder(
+    column: $table.closedCapture,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CorrectionsTableAnnotationComposer
+    extends Composer<_$SahaiDatabase, $CorrectionsTable> {
+  $$CorrectionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get captureId =>
+      $composableBuilder(column: $table.captureId, builder: (column) => column);
+
+  GeneratedColumn<String> get inputText =>
+      $composableBuilder(column: $table.inputText, builder: (column) => column);
+
+  GeneratedColumn<String> get suggestedPath => $composableBuilder(
+    column: $table.suggestedPath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get finalPath =>
+      $composableBuilder(column: $table.finalPath, builder: (column) => column);
+
+  GeneratedColumn<String> get changedFields => $composableBuilder(
+    column: $table.changedFields,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get outcome =>
+      $composableBuilder(column: $table.outcome, builder: (column) => column);
+
+  GeneratedColumn<String> get createdNodeIds => $composableBuilder(
+    column: $table.createdNodeIds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get closedCapture => $composableBuilder(
+    column: $table.closedCapture,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isDeleted =>
+      $composableBuilder(column: $table.isDeleted, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$CorrectionsTableTableManager
+    extends
+        RootTableManager<
+          _$SahaiDatabase,
+          $CorrectionsTable,
+          CorrectionRow,
+          $$CorrectionsTableFilterComposer,
+          $$CorrectionsTableOrderingComposer,
+          $$CorrectionsTableAnnotationComposer,
+          $$CorrectionsTableCreateCompanionBuilder,
+          $$CorrectionsTableUpdateCompanionBuilder,
+          (
+            CorrectionRow,
+            BaseReferences<_$SahaiDatabase, $CorrectionsTable, CorrectionRow>,
+          ),
+          CorrectionRow,
+          PrefetchHooks Function()
+        > {
+  $$CorrectionsTableTableManager(_$SahaiDatabase db, $CorrectionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CorrectionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CorrectionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CorrectionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> captureId = const Value.absent(),
+                Value<String> inputText = const Value.absent(),
+                Value<String> suggestedPath = const Value.absent(),
+                Value<String> finalPath = const Value.absent(),
+                Value<String> changedFields = const Value.absent(),
+                Value<String> outcome = const Value.absent(),
+                Value<String> createdNodeIds = const Value.absent(),
+                Value<bool> closedCapture = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CorrectionsCompanion(
+                id: id,
+                captureId: captureId,
+                inputText: inputText,
+                suggestedPath: suggestedPath,
+                finalPath: finalPath,
+                changedFields: changedFields,
+                outcome: outcome,
+                createdNodeIds: createdNodeIds,
+                closedCapture: closedCapture,
+                isDeleted: isDeleted,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> captureId = const Value.absent(),
+                required String inputText,
+                required String suggestedPath,
+                required String finalPath,
+                Value<String> changedFields = const Value.absent(),
+                required String outcome,
+                Value<String> createdNodeIds = const Value.absent(),
+                Value<bool> closedCapture = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CorrectionsCompanion.insert(
+                id: id,
+                captureId: captureId,
+                inputText: inputText,
+                suggestedPath: suggestedPath,
+                finalPath: finalPath,
+                changedFields: changedFields,
+                outcome: outcome,
+                createdNodeIds: createdNodeIds,
+                closedCapture: closedCapture,
+                isDeleted: isDeleted,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CorrectionsTable, CorrectionRow>(table),
+                  BaseReferences<
+                    _$SahaiDatabase,
+                    $CorrectionsTable,
+                    CorrectionRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CorrectionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SahaiDatabase,
+      $CorrectionsTable,
+      CorrectionRow,
+      $$CorrectionsTableFilterComposer,
+      $$CorrectionsTableOrderingComposer,
+      $$CorrectionsTableAnnotationComposer,
+      $$CorrectionsTableCreateCompanionBuilder,
+      $$CorrectionsTableUpdateCompanionBuilder,
+      (
+        CorrectionRow,
+        BaseReferences<_$SahaiDatabase, $CorrectionsTable, CorrectionRow>,
+      ),
+      CorrectionRow,
+      PrefetchHooks Function()
+    >;
+typedef $$CaptureRulesTableCreateCompanionBuilder =
+    CaptureRulesCompanion Function({
+      required String id,
+      required String kind,
+      required String pattern,
+      required String nodeId,
+      required String source,
+      Value<String?> correctionId,
+      Value<bool> enabled,
+      Value<bool> isDeleted,
+      required int createdAt,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$CaptureRulesTableUpdateCompanionBuilder =
+    CaptureRulesCompanion Function({
+      Value<String> id,
+      Value<String> kind,
+      Value<String> pattern,
+      Value<String> nodeId,
+      Value<String> source,
+      Value<String?> correctionId,
+      Value<bool> enabled,
+      Value<bool> isDeleted,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$CaptureRulesTableFilterComposer
+    extends Composer<_$SahaiDatabase, $CaptureRulesTable> {
+  $$CaptureRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pattern => $composableBuilder(
+    column: $table.pattern,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nodeId => $composableBuilder(
+    column: $table.nodeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get correctionId => $composableBuilder(
+    column: $table.correctionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CaptureRulesTableOrderingComposer
+    extends Composer<_$SahaiDatabase, $CaptureRulesTable> {
+  $$CaptureRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pattern => $composableBuilder(
+    column: $table.pattern,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nodeId => $composableBuilder(
+    column: $table.nodeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get correctionId => $composableBuilder(
+    column: $table.correctionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CaptureRulesTableAnnotationComposer
+    extends Composer<_$SahaiDatabase, $CaptureRulesTable> {
+  $$CaptureRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get pattern =>
+      $composableBuilder(column: $table.pattern, builder: (column) => column);
+
+  GeneratedColumn<String> get nodeId =>
+      $composableBuilder(column: $table.nodeId, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get correctionId => $composableBuilder(
+    column: $table.correctionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDeleted =>
+      $composableBuilder(column: $table.isDeleted, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$CaptureRulesTableTableManager
+    extends
+        RootTableManager<
+          _$SahaiDatabase,
+          $CaptureRulesTable,
+          CaptureRuleRow,
+          $$CaptureRulesTableFilterComposer,
+          $$CaptureRulesTableOrderingComposer,
+          $$CaptureRulesTableAnnotationComposer,
+          $$CaptureRulesTableCreateCompanionBuilder,
+          $$CaptureRulesTableUpdateCompanionBuilder,
+          (
+            CaptureRuleRow,
+            BaseReferences<_$SahaiDatabase, $CaptureRulesTable, CaptureRuleRow>,
+          ),
+          CaptureRuleRow,
+          PrefetchHooks Function()
+        > {
+  $$CaptureRulesTableTableManager(_$SahaiDatabase db, $CaptureRulesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CaptureRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CaptureRulesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CaptureRulesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> pattern = const Value.absent(),
+                Value<String> nodeId = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> correctionId = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CaptureRulesCompanion(
+                id: id,
+                kind: kind,
+                pattern: pattern,
+                nodeId: nodeId,
+                source: source,
+                correctionId: correctionId,
+                enabled: enabled,
+                isDeleted: isDeleted,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String kind,
+                required String pattern,
+                required String nodeId,
+                required String source,
+                Value<String?> correctionId = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CaptureRulesCompanion.insert(
+                id: id,
+                kind: kind,
+                pattern: pattern,
+                nodeId: nodeId,
+                source: source,
+                correctionId: correctionId,
+                enabled: enabled,
+                isDeleted: isDeleted,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CaptureRulesTable, CaptureRuleRow>(table),
+                  BaseReferences<
+                    _$SahaiDatabase,
+                    $CaptureRulesTable,
+                    CaptureRuleRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CaptureRulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SahaiDatabase,
+      $CaptureRulesTable,
+      CaptureRuleRow,
+      $$CaptureRulesTableFilterComposer,
+      $$CaptureRulesTableOrderingComposer,
+      $$CaptureRulesTableAnnotationComposer,
+      $$CaptureRulesTableCreateCompanionBuilder,
+      $$CaptureRulesTableUpdateCompanionBuilder,
+      (
+        CaptureRuleRow,
+        BaseReferences<_$SahaiDatabase, $CaptureRulesTable, CaptureRuleRow>,
+      ),
+      CaptureRuleRow,
+      PrefetchHooks Function()
+    >;
 
 class $SahaiDatabaseManager {
   final _$SahaiDatabase _db;
@@ -7146,4 +9234,8 @@ class $SahaiDatabaseManager {
       $$SummaryVisibleTableTableManager(_db, _db.summaryVisible);
   $$EventDailySummariesTableTableManager get eventDailySummaries =>
       $$EventDailySummariesTableTableManager(_db, _db.eventDailySummaries);
+  $$CorrectionsTableTableManager get corrections =>
+      $$CorrectionsTableTableManager(_db, _db.corrections);
+  $$CaptureRulesTableTableManager get captureRules =>
+      $$CaptureRulesTableTableManager(_db, _db.captureRules);
 }

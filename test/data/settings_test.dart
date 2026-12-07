@@ -79,4 +79,12 @@ void main() {
     );
     expect((await read()).presetTimes, const PresetTimes());
   });
+
+  test('E-022 Smart capture files on its own by default, and the switch '
+      'turns it off', () async {
+    expect((await read()).autoFile, isTrue);
+    await saveSettings(app.db, nowMillis: 1, autoFile: false);
+    expect((await read()).autoFile, isFalse);
+    expect((await read()).dayStartMinutes, 240);
+  });
 }
