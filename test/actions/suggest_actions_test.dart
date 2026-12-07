@@ -163,6 +163,24 @@ void main() {
     );
   });
 
+  test('Undo takes the item back out of the capture\'s "items made" '
+      'count', () async {
+    const text = 'Book the dentist, pay rent';
+    final capture = await captures.add(text);
+    final correctionId = await acceptAsIs(
+      await suggestFor('Book the dentist'),
+      captureId: capture,
+    );
+    Future<int> made() async => (await captures.watch().first)
+        .singleWhere((c) => c.id == capture)
+        .itemsMade;
+    expect(await made(), 1);
+
+    await suggest.undo(correctionId);
+
+    expect(await made(), 0);
+  });
+
   test('Undo of a piece filed into existing places deletes only the '
       'item', () async {
     final domain = await app.actions.create(

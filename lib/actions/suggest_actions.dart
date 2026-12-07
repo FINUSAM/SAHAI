@@ -310,6 +310,19 @@ class SuggestActions {
     if (created.isNotEmpty) {
       final tree = await _nodes.loadTree();
       if (tree.contains(created.first)) await _nodes.delete(created.first);
+      // The capture's "items made" counts `converted` events, so the item
+      // Undo takes back must stop counting.
+      await (_db.update(_db.events)..where(
+            (e) =>
+                e.eventType.equals(EventTypes.converted) &
+                e.nodeId.isIn(created),
+          ))
+          .write(
+            EventsCompanion(
+              isDeleted: const Value(true),
+              updatedAt: Value(utcMillis(_clock)),
+            ),
+          );
     }
     final captureId = row.captureId;
     if (row.closedCapture && captureId != null) {
