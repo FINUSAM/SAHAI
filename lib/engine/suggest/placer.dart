@@ -37,18 +37,20 @@ const fallbackDomainTitle = 'Personal';
 ///
 /// Every new name is checked against the user's aliases first, and against
 /// what's there, so "Office" isn't made next to "Work".
-Suggestion place(String input, SuggestModel model) {
+///
+/// With [domain] given, as when the user picks another domain on a card,
+/// stages 2 and 3 run inside it and keyword rules are not used.
+Suggestion place(String input, SuggestModel model, {PathStep? domain}) {
   final tree = model.tree;
   final title = sentenceCase(input.trim());
   final scores = model.score(input);
   var confidence = 1.0;
   var fromRule = false;
 
-  PathStep? domain;
   PathStep? container;
   PathStep? parentTask;
 
-  final ruled = model.keywordTarget(input);
+  final ruled = domain == null ? model.keywordTarget(input) : null;
   if (ruled != null) {
     fromRule = true;
     for (final n in [...tree.ancestorsOf(ruled.id).reversed, ruled]) {

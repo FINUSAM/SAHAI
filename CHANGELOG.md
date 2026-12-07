@@ -29,9 +29,26 @@ followed by v1.0.0 for the public release.
   from every accept, fix and Undo through keyword rules, aliases and a per-user word model.
   Trust per domain decides when it may file on its own. Database schema 4 adds the
   `corrections` and `capture_rules` tables and the `auto_file` setting, with migration tests.
+- Smart capture cards (M9). Under each capture, one card per piece:
+  - a chip for the domain, the project or stream, and the parent task, each opening a picker
+    with "New…". A level Sahai would make is dashed and marked New;
+  - Accept, Dismiss and Rename, with Undo;
+  - "Accept all" when a capture has several pieces;
+  - "Skip it" when the item looks like one already there.
+
+  When Sahai is trusted in a domain, saving a capture files it on its own, with Undo. Settings
+  has a new screen, "What Sahai has learned": the switch for filing on its own, how sure Sahai
+  is in each domain, its rules (switch off, delete or add one), and "Forget what Sahai
+  learned".
 
 ### Changed
 - Version 0.8.0+8.
+
+### Fixed
+- Smart capture's rules, trust and finished pieces now update on screen as they change. They
+  had shared one database stream with the tree, so they only refreshed when an item changed.
+- Smart capture's acceptance tests are numbered from AT-134; AT-125 to AT-133 were already
+  M7's.
 
 ## [0.7.0] - 2026-12-02 (M7 Polish and safety)
 

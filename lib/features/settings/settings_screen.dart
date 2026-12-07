@@ -121,6 +121,14 @@ class SettingsScreen extends ConsumerWidget {
                   }
                 : null,
           ),
+          const SettingsSection(Strings.smartCaptureSection),
+          ListTile(
+            leading: const Icon(Icons.auto_awesome_outlined),
+            title: const Text(Strings.learnedTitle),
+            subtitle: const Text(Strings.learnedHint),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Routes.learned),
+          ),
           const SettingsSection(Strings.summarySection),
           ListTile(
             leading: const Icon(Icons.view_agenda_outlined),

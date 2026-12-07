@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-07
 - **Decided by:** FINUSAM
-- **Related:** M9 Smart capture, PRD 8.5, 9, 11, 13, E-020 to E-023, plan [0011](../plans/0011-m9-smart-capture.md)
+- **Related:** M9 Smart capture, PRD 8.5, 9, 11, 13, E-020 to E-023, AT-134 onward, plan [0011](../plans/0011-m9-smart-capture.md)
 
 ## Context
 

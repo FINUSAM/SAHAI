@@ -3,7 +3,7 @@ import 'package:sahai/engine/suggest/splitter.dart';
 
 /// Smart capture's splitter (M9, decision record 0011).
 void main() {
-  test('AT-125 a brain dump becomes one item per to-do', () {
+  test('AT-134 a brain dump becomes one item per to-do', () {
     expect(
       splitCapture(
         'Email the designer, pay the card bill and book the dentist',

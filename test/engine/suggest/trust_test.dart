@@ -34,7 +34,7 @@ void main() {
     confidence: 0.6,
   );
 
-  test('AT-128 trust is the share accepted unchanged over the last 20', () {
+  test('AT-137 trust is the share accepted unchanged over the last 20', () {
     final stat = domainTrust(history(18, 2))['work']!;
     expect(stat.count, 20);
     expect(stat.rate, 0.9);

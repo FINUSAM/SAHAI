@@ -36,7 +36,24 @@ Future<void> tapSave(WidgetTester tester) async {
 Finder captureRow(String text) =>
     find.ancestor(of: find.text(text), matching: find.byType(Row)).first;
 
+/// Scrolls the capture list until the capture showing [text] is built and
+/// on screen: Smart capture's cards (M9) make each capture taller.
+Future<void> scrollToCapture(WidgetTester tester, String text) async {
+  await tester.scrollUntilVisible(
+    find.text(text),
+    200,
+    scrollable: find
+        .descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.pumpAndSettle();
+}
+
 Future<void> openCaptureMenu(WidgetTester tester, String text) async {
+  await scrollToCapture(tester, text);
   final row = captureRow(text);
   await tester.tap(
     find.descendant(of: row, matching: find.byTooltip(Strings.captureActions)),
@@ -46,6 +63,7 @@ Future<void> openCaptureMenu(WidgetTester tester, String text) async {
 
 /// Taps the Create button on the capture showing [text] (frame 2).
 Future<void> tapCreate(WidgetTester tester, String text) async {
+  await scrollToCapture(tester, text);
   final row = captureRow(text);
   await tester.tap(
     find.descendant(of: row, matching: find.text(Strings.create)),

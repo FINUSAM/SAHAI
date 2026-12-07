@@ -59,7 +59,7 @@ void main() {
   Future<bool> captureLive(String id) async =>
       (await captures.watch().first).any((c) => c.id == id);
 
-  test('AT-125 accepting on an empty tree makes the domain, project and task '
+  test('AT-134 accepting on an empty tree makes the domain, project and task '
       'top-down, from the capture', () async {
     final capture = await captures.add(
       'Email the designer about the website launch',
@@ -143,7 +143,7 @@ void main() {
     expect(await captureLive(capture), isFalse);
   });
 
-  test('AT-126 Undo deletes what was made, brings the capture and the card '
+  test('AT-135 Undo deletes what was made, brings the capture and the card '
       'back, and counts against trust', () async {
     const text = 'Email the designer about the website launch';
     final capture = await captures.add(text);
@@ -181,7 +181,7 @@ void main() {
     expect(tree.nodes.map((n) => n.id), unorderedEquals([domain, project]));
   });
 
-  test('AT-127 Dismiss and "already there" make nothing and finish the '
+  test('AT-136 Dismiss and "already there" make nothing and finish the '
       'capture; Undo brings the card back', () async {
     final capture = await captures.add('Buy milk');
     final s = await suggestFor('Buy milk');
@@ -209,7 +209,7 @@ void main() {
     );
   });
 
-  test('AT-130 moving an item teaches a keyword rule for the name in it, and '
+  test('AT-139 moving an item teaches a keyword rule for the name in it, and '
       'Undo forgets it', () async {
     final work = await app.actions.create(type: NodeType.domain, title: 'Work');
     await app.actions.create(
@@ -267,7 +267,7 @@ void main() {
     expect(next.domain.isNew, isFalse);
   });
 
-  test('AT-128 a trusted domain files on its own; a new place or the setting '
+  test('AT-137 a trusted domain files on its own; a new place or the setting '
       'off keeps asking', () async {
     final work = await app.actions.create(type: NodeType.domain, title: 'Work');
     final site = await app.actions.create(
@@ -373,5 +373,45 @@ void main() {
     expect(await captureLive(capture), isTrue);
     final events = await app.db.select(app.db.events).get();
     expect(events.map((e) => e.eventType), [EventTypes.captured]);
+  });
+
+  test('the watched rules, trust and handled pieces update while the tree is '
+      'watched too, as on the Capture tab', () async {
+    // drift shares one stream between queries with the same SQL, whatever
+    // tables each reads. With the tree's "SELECT 1" watched first, these
+    // used to wake only when nodes changed.
+    final tree = app.actions.watchTree().listen((_) {});
+    addTearDown(tree.cancel);
+    final rules = <int>[];
+    final handled = <int>[];
+    final trust = <int>[];
+    final subs = [
+      suggest.watchRules().listen((r) => rules.add(r.length)),
+      suggest.watchHandled().listen((h) => handled.add(h.length)),
+      suggest.watchTrust().listen((t) => trust.add(t.length)),
+    ];
+    addTearDown(() async {
+      for (final s in subs) {
+        await s.cancel();
+      }
+    });
+    final domain = await app.actions.create(
+      type: NodeType.domain,
+      title: 'Work',
+    );
+    await pumpEventQueue();
+    await suggest.addRule('Aslam', domain);
+    final capture = await captures.add('Fix the website menu');
+    await suggest.dismiss(
+      suggested: await suggestFor('Fix the website menu'),
+      captureId: capture,
+    );
+    await pumpEventQueue();
+    expect(rules.last, 1);
+    expect(handled.last, 1);
+    final s = await suggestFor('Plan the launch');
+    await acceptAsIs(s);
+    await pumpEventQueue();
+    expect(trust.last, 1);
   });
 }
