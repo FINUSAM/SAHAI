@@ -16,7 +16,7 @@ Every automated test that covers an acceptance test is named with its ID, e.g. `
 
 ## Totals
 
-144 tests. Tests that include each level: U 113 · W 69 · I 6 · CI 1 · D 30. Tests that need **only** a real device: 8.
+152 tests. Tests that include each level: U 120 · W 76 · I 6 · CI 1 · D 31. Tests that need **only** a real device: 8.
 
 ## Extra tests from PRD edits
 
@@ -224,3 +224,16 @@ Every automated test that covers an acceptance test is named with its ID, e.g. `
 | AT-142 | What Sahai has learned | 8.6, E-022, E-023 | Must | Founder | W | Switch, trust, rules, Forget asks first (E-023) |
 | AT-143 | Start with "What's on your mind?" | 8.1, E-020 | Must | Founder | W | Saved as a capture; Capture opens with cards (E-020) |
 | AT-144 | Smart capture never logs text | 9, E-023 | Must | Developer | U | Event payloads hold ids only (E-023) |
+
+## M10 People, connections and voice
+
+| ID | Scenario | PRD § | Priority | Checked by | Levels | Notes |
+|---|---|---|---|---|---|---|
+| AT-145 | A person in two places goes where the other words point | 8.5, E-024 | Must | Founder | U, W | Connection boost; Because of line and person-first pickers (E-024) |
+| AT-146 | What they are to you finds them | 8.5, E-024 | Must | Developer | U | Relation words: dad means father (E-024) |
+| AT-147 | Speech fixes are made as words arrive | 8.5, E-026 | Must | Founder | U, W | Fixes as whole words and spelled-out letters; snackbar Undo (E-026) |
+| AT-148 | Speech fixes are learned, and can be changed | 8.5, 8.6, E-026 | Must | Founder | U, W | Learned on Save from sound-alike swaps; listed and editable (E-026) |
+| AT-149 | People and connections: learned, edited and undone | 8.6, E-024, E-025 | Must | Founder | U, W | Learned on filing, Undo, Forget; people screen (E-024, E-025) |
+| AT-150 | Speaking a capture on the phone | 3, 8.5, 13, E-026 | Must | Founder | W, D | Fake recogniser in tests; on-device recogniser and permission on the phone (E-026) |
+| AT-151 | Join with the one above | 8.5, E-028 | Must | Founder | U, W | Join rule on lead words; snackbar Undo (E-028) |
+| AT-152 | Split into two | 8.5, E-028 | Must | Founder | U, W | Split word or exact split; snackbar Undo (E-028) |

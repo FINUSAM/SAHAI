@@ -8,7 +8,7 @@ Read at the start of every Claude Code session in this repo. These rules apply t
 
 - Android application ID: `com.finusam.sahai`
 - Owner: FINUSAM (founder and product owner). Only the owner approves changes to the PRD, these rules, dependencies and permissions.
-- Status: M7 Polish and safety shipped as `v0.7.0` (2026-12-02). M8's in-app work and M9 Smart capture are on `dev` (version 0.9.0, 2026-12-07); M8's Play release steps follow M9. Architecture and packages are decided in the technical plan (`docs/tech-plan/`), not ad hoc.
+- Status: M7 Polish and safety shipped as `v0.7.0` (2026-12-02). M8's in-app work, M9 Smart capture and M10 People, connections and voice are on `dev` (version 0.10.0, 2026-12-08). M11 Language on the phone comes next; M8's Play release steps follow it. Architecture and packages are decided in the technical plan (`docs/tech-plan/`), not ad hoc.
 
 ### Never break these
 

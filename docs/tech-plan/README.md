@@ -199,6 +199,32 @@ See [decision 0011](../decisions/0011-smart-capture-own-model.md). Sahai's own p
 - **Screens.** `CaptureSuggestions` under each capture (`lib/features/capture/suggestion_cards.dart`), the `LearnedScreen` in Settings, and onboarding's "What's on your mind?", which saves a capture and opens Capture.
 - **Accuracy.** `test/engine/suggest/accuracy_test.dart` keeps floors on a made-up fixture. `tool/suggest_eval.dart` replays the owner's real captures from `private/` (ignored by git) in order and reports the accuracy.
 
+### 4.9 People, speech and Join/Split (M10, [E-024 to E-026, E-028](../PRD_Edits.md#e-024-milestone-m10-people-connections-and-voice-connections-steer-smart-capture))
+
+See [decision 0012](../decisions/0012-connections-and-on-device-speech.md).
+
+- **Connections** (`lib/engine/suggest/connections.dart`, `lib/actions/connection_actions.dart`).
+  - A name, what they are to the user, other names, and places linked by id.
+  - Naming one adds 0.35 to each of its live places' scores (`SuggestModel.connectionBoost`).
+  - A keyword rule for the name of a connection with two or more places is skipped.
+  - Filing an item learns names in it (`namesIn`), tied to the correction so Undo removes them.
+- **Speech fixes** (`lib/engine/speech/speech_fixes.dart`, `lib/actions/speech_fix_actions.dart`).
+  - `applyFixes` makes them as whole words, allowing letters spoken apart.
+  - `learnFixes` diffs the dictated text against what was saved and keeps swaps of one to three words that sound alike.
+- **Speech to text** (`SpeechChannel.kt`, `lib/app/speech_input.dart`).
+  - Uses `SpeechRecognizer.createOnDeviceSpeechRecognizer` only (Android 12+). `available` is false without an on-device recogniser, so no microphone is shown.
+  - `RECORD_AUDIO` is asked on the first tap.
+  - Names Sahai knows go as `EXTRA_BIASING_STRINGS` (Android 13+).
+  - Partial and final text arrive on an event channel. Tests use `FakeSpeechInput`.
+- **Join and Split** (`splitter.dart`, `SuggestActions.joinPieces`, `splitPiece`, `undoSplitLesson`).
+  - These are rule kinds `join` and `split` in `capture_rules` with an empty `node_id`.
+  - A join pairs two lead words, where filler such as "also I need to" is skipped. A split is a lead word that starts a new item at any joint, or exact words with a position.
+  - The newest rule wins, by `updated_at`.
+- **Screens.**
+  - What Sahai has learned has three more sections in `learned_sections.dart`: People and connections, with a page per person; How captures are split; Speech fixes.
+  - Cards show "Because of …", put the person's places first in the pickers, and have a More menu with Join and Split.
+  - The microphone is in the Capture box.
+
 ---
 
 ## 5. Data
@@ -222,7 +248,9 @@ See [decision 0002](../decisions/0002-database-drift-sqlite.md).
 | `settings` | A single row, with typed columns per setting plus `updated_at`. Schema v4 adds `auto_file` (M9, E-022). |
 | `event_daily_summaries` | Seventh table ([E-004](../PRD_Edits.md#e-004-compacted-activity-log-summaries-live-in-their-own-table)), schema v3 (M7): `id`, `day` (the logical day as `YYYY-MM-DD`), `domain_id`, `group_id`, `event_type`, `count`. Filled by log compaction. Index on `day`. |
 | `corrections` | Schema v4 (M9, [E-023](../PRD_Edits.md#e-023-what-sahai-learns-is-stored-on-the-phone-and-can-be-forgotten)): one row per suggestion handled. `input_text`, `suggested_path` and `final_path` (JSON lists of `{type, id?, title}`), `changed_fields`, `outcome`, `created_node_ids` (for Undo), `closed_capture`, `capture_id`. Index on `capture_id`. |
-| `capture_rules` | Schema v4 (M9): `kind` (keyword or alias), `pattern` (normalised), `node_id`, `source` (learned or manual), `correction_id` (the fix that taught it, so Undo removes it), `enabled`. |
+| `capture_rules` | Schema v4 (M9): `kind` (keyword, alias, and from M10 join or split, which have an empty `node_id`, E-028), `pattern` (normalised), `node_id`, `source` (learned or manual), `correction_id` (the fix that taught it, so Undo removes it), `enabled`. |
+| `connections`, `connection_places` | Schema v5 (M10, [E-024](../PRD_Edits.md#e-024-milestone-m10-people-connections-and-voice-connections-steer-smart-capture), E-025): a name, `relation`, `other_names` (JSON), `source`, `correction_id`, `enabled`; and one row per linked place by `node_id`. Never in the activity log. |
+| `speech_fixes` | Schema v5 (M10, E-026): `heard` (normalised), `meant`, `source`, `enabled`. |
 | `summary_visible` | Schema v2 (M2): `node_id`, `surfaced_at`. The cards currently on the Summary, kept in step with the `surfaced` events (§4.5). Not user data: it is rebuilt from the tree, and its only job is to make the surfaced diff survive a restart. |
 
 Every table has `created_at`/`updated_at` in UTC ms and `is_deleted`. Every write sets `updated_at` (AT-010).
@@ -316,6 +344,7 @@ The approach is to **plan notifications ahead of time with the engine, and resch
 | `RECEIVE_BOOT_COMPLETED` | Restore scheduled reminders after a restart, through the plugin's boot receiver (AT-057) | Declared in our manifest (M3) |
 | `SCHEDULE_EXACT_ALARM` | Only used if "Exact reminders" is on | Declared in our manifest; Android's alarm screen opens when the setting is turned on |
 | `VIBRATE` | Notification vibration | Added by the plugin |
+| `RECORD_AUDIO` | Speaking a capture with the on-device recogniser (M10, E-026, approved 2026-12-08) | Asked the first time the microphone is tapped |
 
 The manifest also declares the plugin's two receivers, both not exported: one fires scheduled reminders, the other restores them after a restart or an app update.
 
@@ -388,6 +417,7 @@ Notes:
 - **Logging.** One small `log` helper that accepts IDs, types and counts only. There's no way to pass task or capture text, and `avoid_print` is on. Release builds log nothing to the console.
 - **No network code.** No HTTP client package is a dependency, and the CI permission check backs this up.
 - **Smart capture** (M9) runs entirely on the phone. Its log events carry ids and changed field names only, and its corrections live in the database like captures (E-023).
+- **People and speech** (M10). Connection names and speech fixes stay in the database and never reach the activity log (E-025). Audio is handled by Android's on-device recogniser; Sahai never receives or keeps it (E-026).
 - **Send feedback** (M7) opens the user's email app with an Android `ACTION_SENDTO` intent, using a few lines of our own Kotlin in `MainActivity` through the `sahai/app` platform channel (a bridge from Dart to Android code). Only the address and the subject "Sahai feedback (version)" are filled in; the body is empty. The same channel gives the version for About, so no package is needed. Sahai itself sends nothing, and no manifest change was needed.
 
 ---
@@ -433,6 +463,7 @@ Before each milestone: wireframes approved (PRD 16), the developer's estimate, a
 | **M7** Polish and safety | Onboarding, full Settings, backup rules, 20 MB warning, log retention, accessibility, speed check, the year on due dates (#85), Reopen for repeating items (#86), due dates on one-off items (#87) | Retention compaction; reopening a repeating item (E-018); reminders for one-off due dates (E-019) | Backup restore on a real device; TalkBack pass; due reminders through a set-aside area | 25 (10) |
 | **M8** Release prep | Icon, store listing, privacy policy, Data safety form, testing track upload | — | Play Console account type and the 12-tester rule (PRD 2) | 4 (3) |
 | **M9** Smart capture ([E-020](../PRD_Edits.md#e-020-milestone-m9-smart-capture-comes-before-the-play-release)) | Suggestion cards, chips and picker, filing on its own with Undo, What Sahai has learned, "What's on your mind?" in onboarding | Own on-phone placement model (4.8), schema v4 (`corrections`, `capture_rules`, `auto_file`) | Accuracy on real captures, measured with `tool/suggest_eval.dart`; words outside the starter lists need one fix first | 11 (9) |
+| **M10** People, connections and voice ([E-024](../PRD_Edits.md#e-024-milestone-m10-people-connections-and-voice-connections-steer-smart-capture)) | People and connections, speech fixes and split rules in What Sahai has learned; "Because of"; Join and Split on cards; the microphone | Connections and speech fixes (4.9), schema v5, the on-device speech channel | Phones without an on-device recogniser get no microphone; speech quality is the phone's | 8 (8) |
 
 ---
 

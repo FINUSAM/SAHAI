@@ -10,7 +10,17 @@ followed by v1.0.0 for the public release.
 ## [Unreleased]
 
 ### Added
-- M10 People, connections and voice, part 2 (screens):
+- M10 People, connections and voice, part 3 (voice), version 0.10.0:
+  - A microphone in the Capture box, shown where the phone has Android's on-device speech
+    recogniser (Android 12 and later). Audio never leaves the phone, and Sahai never keeps it.
+  - `RECORD_AUDIO` is the one new permission (E-026), asked the first time it is tapped.
+  - Speech fixes are made as the words arrive, with Undo. Correcting what was heard before
+    Save teaches new fixes, with Undo.
+  - Names Sahai knows go to the recogniser as hints.
+  - The privacy policy has a "Speaking a capture" section, and says that names stay on the
+    phone.
+  - Test sheet rows AT-145 to AT-152.
+
   - What Sahai has learned lists **People and connections**. Add a person, say what they are
     to you and their other names, give them places, switch them off, or delete them, each
     with Undo.

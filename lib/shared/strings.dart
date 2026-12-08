@@ -637,6 +637,23 @@ abstract final class Strings {
       'Because of ${names.join(' and ')}';
   static const choosePlace = 'Choose a place';
 
+  // M10: Speaking a capture (E-026).
+  static const speak = 'Speak a capture';
+  static const stopListening = 'Stop listening';
+  static const listening = 'Listening…';
+  static const micRefused =
+      'Sahai needs the microphone to listen. You can allow it in Android '
+      'settings, under Apps › Sahai › Permissions.';
+  static const noSpeechHeard = "Didn't catch that. Try again.";
+  static const speechLanguageMissing =
+      "This phone's speech recogniser doesn't have your language yet. "
+      'Android can download it in its speech settings.';
+  static const speechStopped = 'Listening stopped. Try again.';
+  static String fixPair(String from, String to) => '"$from" → $to';
+  static String speechFixed(List<String> pairs) => 'Fixed ${pairs.join(', ')}';
+  static String speechLearned(List<String> pairs) =>
+      'Sahai learned ${pairs.join(', ')}';
+
   // M10: Speech fixes (E-025).
   static const speechFixesSection = 'Speech fixes';
   static const noSpeechFixes =
@@ -772,8 +789,26 @@ abstract final class Strings {
         'It learns from what you accept, change or dismiss. It keeps the text '
             'of each piece with where it went, and the rules it learned, in '
             'the same database as everything else.',
-        'Settings › What Sahai has learned shows those rules, and can make '
-            'Sahai forget all it learned.',
+        'It also notes the names of people in what you file, and where those '
+            'items went, so that naming them later points to the right place. '
+            "Names stay in the database on this phone and aren't written to "
+            'the activity log.',
+        'Settings › What Sahai has learned shows those rules and people, lets '
+            'you change or delete any of them, and can make Sahai forget all '
+            'it learned.',
+      ],
+    ),
+    (
+      'Speaking a capture',
+      [
+        "The microphone uses your phone's own on-device speech recogniser. "
+            'Sahai never uses a recogniser that sends audio to a server, and '
+            "doesn't offer the microphone on phones without an on-device one.",
+        'Sahai asks for the microphone permission the first time you tap it. '
+            'It listens only while the microphone shows it is on, and never '
+            'records or keeps the audio.',
+        'When you correct what it heard, Sahai keeps the fix (such as "S I O" '
+            'becomes SEO) on this phone, and you can change or delete it.',
       ],
     ),
     (

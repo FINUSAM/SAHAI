@@ -37,12 +37,12 @@ Everything stays Sahai's own code in plain Dart and Kotlin: no new package, no n
 8. [x] Suggestion card: "Because of Sameer", and the person's places first in the picker
 8a. [x] Added by the owner's "Proceed" on 2026-12-08: "Join with the one above" and "Split into two…" on the cards, learned as join and split rules with Undo, listed under "How captures are split" (E-028, AT-151, AT-152)
 9. [x] Widget tests at the largest text size, with TalkBack labels
-10. [ ] Checks, PR, CI green, merged
+10. [x] Checks, PR, CI green, merged (#128)
 
 **PR 3: voice, docs, release**
 
-11. [ ] Kotlin speech channel on the on-device recogniser, `RECORD_AUDIO`, the hints
-12. [ ] Microphone on the Capture tab: listening, fixes made with Undo, fixes learned on Save with Undo
-13. [ ] Privacy policy, test sheet rows AT-145 to AT-150, tech plan, README, CHANGELOG, version 0.10.0
+11. [x] Kotlin speech channel on the on-device recogniser, `RECORD_AUDIO`, the hints
+12. [x] Microphone on the Capture tab: listening, fixes made with Undo, fixes learned on Save with Undo
+13. [x] Privacy policy, test sheet rows AT-145 to AT-152, tech plan, README, CHANGELOG, version 0.10.0
 14. [ ] Checks, PR, CI green, merged
 15. [ ] Install on the Samsung, screenshots, speech checked on the phone
