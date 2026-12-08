@@ -132,3 +132,10 @@ $RECYCLE.BIN/
 # The owner's real captures for tool/suggest_eval.dart (M9). Never commit.
 # ---------------------------------------------------------------
 private/
+
+# ---------------------------------------------------------------
+# M11 model work on the PC: Python, downloaded models, generated
+# training data and checkpoints. Large, and rebuilt by tool/ml/.
+# ---------------------------------------------------------------
+ml-work/
+__pycache__/

@@ -29,3 +29,4 @@ A decision record captures a significant technical decision: what was decided, w
 | [0009](0009-compaction-keeps-reopenable-events.md) | Log compaction keeps the events Reopen still needs | Accepted |
 | [0011](0011-smart-capture-own-model.md) | Smart capture uses Sahai's own learner on the phone, in plain Dart | Accepted |
 | [0012](0012-connections-and-on-device-speech.md) | Connections steer Smart capture; speech uses the on-device recogniser with Sahai's own fixes | Accepted |
+| [0013](0013-on-phone-language-model.md) | A small language model on the phone decides where a capture splits | Proposed |

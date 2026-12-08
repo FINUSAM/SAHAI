@@ -44,5 +44,5 @@ Everything stays Sahai's own code in plain Dart and Kotlin: no new package, no n
 11. [x] Kotlin speech channel on the on-device recogniser, `RECORD_AUDIO`, the hints
 12. [x] Microphone on the Capture tab: listening, fixes made with Undo, fixes learned on Save with Undo
 13. [x] Privacy policy, test sheet rows AT-145 to AT-152, tech plan, README, CHANGELOG, version 0.10.0
-14. [ ] Checks, PR, CI green, merged
+14. [x] Checks, PR, CI green, merged
 15. [ ] Install on the Samsung, screenshots, speech checked on the phone
