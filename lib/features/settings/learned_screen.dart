@@ -13,10 +13,12 @@ import '../../shared/time.dart';
 import '../capture/place_picker_screen.dart';
 import '../explorer/action_feedback.dart';
 import '../explorer/explorer_rows.dart';
+import 'learned_sections.dart';
 import 'setting_widgets.dart';
 
 /// "What Sahai has learned" (M9, E-022, E-023): whether it files on its
-/// own, how sure it is in each domain, the rules it uses, and Forget.
+/// own, how sure it is in each domain, the people it knows (M10), the rules
+/// it uses, how it splits captures, its speech fixes, and Forget.
 class LearnedScreen extends ConsumerWidget {
   const LearnedScreen({super.key});
 
@@ -70,6 +72,7 @@ class LearnedScreen extends ConsumerWidget {
                 ),
               ),
             ),
+          ConnectionsSection(tree: tree),
           const SettingsSection(Strings.rulesSection),
           if (shown.isEmpty)
             Padding(
@@ -84,6 +87,8 @@ class LearnedScreen extends ConsumerWidget {
             enabled: tree != null && tree.roots.isNotEmpty,
             onTap: () => _addRule(context, ref, tree!),
           ),
+          SplitRulesSection(rules: rules),
+          const SpeechFixesSection(),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.restart_alt),
@@ -140,6 +145,7 @@ String ruleText(CaptureRule rule, Tree tree, TreeNode node) =>
         placeLabel(tree, node),
       ),
       RuleKind.alias => Strings.aliasRule(rule.pattern, placeLabel(tree, node)),
+      RuleKind.join || RuleKind.split => splitRuleText(rule),
     };
 
 class _RuleRow extends ConsumerWidget {

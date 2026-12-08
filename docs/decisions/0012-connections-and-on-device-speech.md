@@ -31,6 +31,10 @@
    - Fixes are applied as whole words, ignoring case and allowing letters spoken apart ("S I O").
    - Learning compares the dictated text with what was saved (a word-level longest-common-subsequence diff). Swapped runs of one to three words become fixes only when they sound alike: the same letters, or an edit distance within 40% of the length.
    - Rewrites, additions and removals teach nothing.
+5. **Join and Split on cards are rules on top of the splitter** (E-028, added 2026-12-08).
+   - A join keeps two lead words together ("call … tell …"); a split starts a new item at a word after a joint, or cuts exact words where the user tapped. The newest decision wins.
+   - They are rule kinds in `capture_rules` with no place, so the schema stays at 5.
+   - The built-in split rules stay until M11's on-phone language model replaces them; the user's joins and splits stay on top of it.
 
 ## Alternatives considered
 

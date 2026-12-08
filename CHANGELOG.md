@@ -10,6 +10,18 @@ followed by v1.0.0 for the public release.
 ## [Unreleased]
 
 ### Added
+- M10 People, connections and voice, part 2 (screens):
+  - What Sahai has learned lists **People and connections**. Add a person, say what they are
+    to you and their other names, give them places, switch them off, or delete them, each
+    with Undo.
+  - It also lists **How captures are split** and **Speech fixes**, each of which can be
+    changed, switched off, or deleted with Undo, and speech fixes can be added.
+  - A suggestion card says which person steered it ("Because of Sameer"), and that person's
+    places come first in the domain and project pickers.
+  - **Join and Split** on the cards (E-028): "Join with the one above" and "Split into two…",
+    each with Undo. Sahai learns from both, so "Call mom. Also I need to tell her about
+    dinner" can stay one item from then on.
+  - A lone lowercase "i" in a suggested title becomes "I".
 - M10 People, connections and voice, part 1 (engine): Sahai knows names and the places they
   belong to ("Sameer · father → Family, Business › Investor relations"). Naming one, or what
   they are to you ("dad"), makes their places likelier, and the other words choose between

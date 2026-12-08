@@ -9,6 +9,7 @@ import '../../engine/suggest/learner.dart';
 import '../../engine/suggest/model.dart';
 import '../../engine/suggest/placer.dart';
 import '../../engine/suggest/similarity.dart';
+import '../../engine/suggest/splitter.dart';
 import '../../engine/suggest/text.dart';
 import '../../engine/tree.dart';
 import '../../shared/dashed_box.dart';
@@ -196,14 +197,52 @@ class _CaptureSuggestionsState extends ConsumerState<CaptureSuggestions> {
     });
   }
 
+  /// "Join with the one above" (E-028), with Undo.
+  Future<void> _join(Piece before, Piece piece) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final actions = ref.read(suggestActionsProvider);
+    final lesson = await runAction(
+      context,
+      () => actions.joinPieces(before, piece),
+    );
+    if (lesson == null) return;
+    showUndo(messenger, Strings.joined, () => actions.undoSplitLesson(lesson));
+  }
+
+  /// "Split into two" (E-028): the user taps the word the second item
+  /// starts with.
+  Future<void> _split(String input) async {
+    final at = await showDialog<int>(
+      context: context,
+      builder: (_) => SplitDialog(words: displayWords(input)),
+    );
+    if (at == null || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final actions = ref.read(suggestActionsProvider);
+    final lesson = await runAction(
+      context,
+      () => actions.splitPiece(input, at),
+    );
+    if (lesson == null) return;
+    showUndo(
+      messenger,
+      Strings.splitDone,
+      () => actions.undoSplitLesson(lesson),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final model = ref.watch(suggestModelProvider).value;
     final handled = ref.watch(handledInputsProvider).value;
-    if (model == null || handled == null) return const SizedBox.shrink();
-    final pending = SuggestActions.pendingInputs(
+    final rules = ref.watch(captureRulesProvider).value;
+    if (model == null || handled == null || rules == null) {
+      return const SizedBox.shrink();
+    }
+    final pending = SuggestActions.pendingPieces(
       widget.entry.text,
       handled[widget.entry.id] ?? const {},
+      rules: SuggestActions.splitRulesOf(rules),
     );
     if (pending.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
@@ -226,18 +265,34 @@ class _CaptureSuggestionsState extends ConsumerState<CaptureSuggestions> {
                   ),
                 ),
                 TextButton(
-                  onPressed: _busy ? null : () => _acceptAll(pending),
+                  onPressed: _busy
+                      ? null
+                      : () =>
+                            _acceptAll([for (final p in pending) p.piece.text]),
                   child: const Text(Strings.acceptAll),
                 ),
               ],
             ),
-          for (final input in pending) _card(input, model, onePiece: onePiece),
+          for (final p in pending)
+            _card(
+              p.piece.text,
+              model,
+              onePiece: onePiece,
+              joinTo: p.joinTo,
+              piece: p.piece,
+            ),
         ],
       ),
     );
   }
 
-  Widget _card(String input, SuggestModel model, {required bool onePiece}) {
+  Widget _card(
+    String input,
+    SuggestModel model, {
+    required bool onePiece,
+    required Piece piece,
+    Piece? joinTo,
+  }) {
     final fresh = place(input, model);
     final draft = _draftFor(input, fresh);
     final showTitle =
@@ -254,6 +309,15 @@ class _CaptureSuggestionsState extends ConsumerState<CaptureSuggestions> {
         (container.type == NodeType.project &&
             containerId != null &&
             _openTasks(tree, containerId).isNotEmpty);
+    // The places of the people the text names come first in the pickers
+    // (E-024), with the domains and projects that hold them.
+    final theirs = <String>{
+      for (final c in model.connectionsIn(input))
+        for (final id in c.liveNodeIds(tree)) ...[
+          id,
+          for (final a in tree.ancestorsOf(id)) a.id,
+        ],
+    };
     return SuggestionCard(
       key: ValueKey('${widget.entry.id}/${normalize(input)}'),
       title: draft.title.text,
@@ -263,13 +327,18 @@ class _CaptureSuggestionsState extends ConsumerState<CaptureSuggestions> {
       showParent: showParent,
       parent: parent,
       duplicate: !draft.edited && !draft.keepDuplicate ? fresh.duplicate : null,
+      because: !draft.edited && fresh.connectionNames.isNotEmpty
+          ? Strings.becauseOf(fresh.connectionNames)
+          : null,
       busy: _busy,
+      onJoin: joinTo == null ? null : () => _join(joinTo, piece),
+      onSplit: displayWords(input).length < 2 ? null : () => _split(input),
       onDomain: () async {
         final picked = await pickLevel(
           context,
           level: Strings.domainLevel,
           current: domain,
-          options: domainOptions(tree),
+          options: domainOptions(tree, first: theirs),
           newTypes: const [NodeType.domain],
         );
         if (picked?.step case final step?) {
@@ -282,7 +351,12 @@ class _CaptureSuggestionsState extends ConsumerState<CaptureSuggestions> {
           context,
           level: Strings.typeName(container.type),
           current: container,
-          options: containerOptions(tree, domain, current: container),
+          options: containerOptions(
+            tree,
+            domain,
+            current: container,
+            first: theirs,
+          ),
           newTypes: const [NodeType.project, NodeType.stream],
         );
         if (picked?.step case final step?) {
@@ -330,9 +404,9 @@ List<TreeNode> _openTasks(Tree tree, String projectId) => [
 ];
 
 /// The domains there are, then the starter domains not yet made (M9 cold
-/// start), each new until accepted.
-List<PathStep> domainOptions(Tree tree) => [
-  for (final d in tree.roots)
+/// start), each new until accepted. Domains in [first] come first.
+List<PathStep> domainOptions(Tree tree, {Set<String> first = const {}}) => [
+  for (final d in _firstThen(tree.roots, first))
     PathStep(type: NodeType.domain, nodeId: d.id, title: d.title),
   for (final s in starterDomains)
     if (!tree.roots.any((d) => s.namedBy(d.title)))
@@ -340,17 +414,26 @@ List<PathStep> domainOptions(Tree tree) => [
 ];
 
 /// The open projects and the streams in [domain], with [current] kept when
-/// it's a new one.
+/// it's a new one. Those in [first] come first.
 List<PathStep> containerOptions(
   Tree tree,
   PathStep domain, {
   PathStep? current,
+  Set<String> first = const {},
 }) => [
   if (current != null && current.isNew) current,
   if (domain.nodeId case final id?)
-    for (final c in tree.childrenOf(id))
+    for (final c in _firstThen(tree.childrenOf(id), first))
       if (c.type != NodeType.task && SuggestModel.isCandidate(c))
         PathStep(type: c.type, nodeId: c.id, title: c.title),
+];
+
+/// [nodes] with those in [first] moved ahead, otherwise in order.
+List<TreeNode> _firstThen(List<TreeNode> nodes, Set<String> first) => [
+  for (final n in nodes)
+    if (first.contains(n.id)) n,
+  for (final n in nodes)
+    if (!first.contains(n.id)) n,
 ];
 
 /// One suggestion: its title, a chip per level and what to do with it.
@@ -364,7 +447,10 @@ class SuggestionCard extends StatelessWidget {
     required this.showParent,
     required this.parent,
     required this.duplicate,
+    this.because,
     required this.busy,
+    this.onJoin,
+    this.onSplit,
     required this.onDomain,
     required this.onContainer,
     required this.onParent,
@@ -388,7 +474,16 @@ class SuggestionCard extends StatelessWidget {
   /// The parent task, or null for none.
   final PathStep? parent;
   final DuplicateHint? duplicate;
+
+  /// "Because of Sameer" when a connection steered it (E-024).
+  final String? because;
   final bool busy;
+
+  /// "Join with the one above", when there is one to join (E-028).
+  final VoidCallback? onJoin;
+
+  /// "Split into two", when there are words to split.
+  final VoidCallback? onSplit;
   final VoidCallback onDomain;
   final VoidCallback onContainer;
   final VoidCallback onParent;
@@ -441,6 +536,28 @@ class SuggestionCard extends StatelessWidget {
                   ),
               ],
             ),
+            if (because case final reason?)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.person_outline,
+                      size: 18,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        reason,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             if (duplicate case final dup?)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -464,6 +581,25 @@ class SuggestionCard extends StatelessWidget {
               alignment: WrapAlignment.end,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
+                if (onJoin != null || onSplit != null)
+                  PopupMenuButton<VoidCallback>(
+                    enabled: !busy,
+                    tooltip: Strings.moreFor(title),
+                    icon: const Icon(Icons.more_horiz),
+                    onSelected: (run) => run(),
+                    itemBuilder: (_) => [
+                      if (onJoin case final join?)
+                        PopupMenuItem(
+                          value: join,
+                          child: const Text(Strings.joinAbove),
+                        ),
+                      if (onSplit case final split?)
+                        PopupMenuItem(
+                          value: split,
+                          child: const Text(Strings.splitHere),
+                        ),
+                    ],
+                  ),
                 TextButton(
                   onPressed: busy ? null : onRename,
                   child: const Text(Strings.rename),
@@ -735,4 +871,61 @@ class _NameDialogState extends State<_NameDialog> {
       ),
     ],
   );
+}
+
+/// The words of a card, to tap the one the second item starts with
+/// (E-028). Pops the word's index.
+class SplitDialog extends StatefulWidget {
+  const SplitDialog({super.key, required this.words});
+
+  final List<String> words;
+
+  @override
+  State<SplitDialog> createState() => _SplitDialogState();
+}
+
+class _SplitDialogState extends State<SplitDialog> {
+  int? _at;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = widget.words;
+    return AlertDialog(
+      title: const Text(Strings.splitTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(Strings.splitHint),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (var i = 0; i < words.length; i++)
+                  ChoiceChip(
+                    label: Text(words[i]),
+                    selected: _at != null && i >= _at!,
+                    showCheckmark: i == _at,
+                    // The first word can't start a second item.
+                    onSelected: i == 0 ? null : (_) => setState(() => _at = i),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text(Strings.cancel),
+        ),
+        FilledButton(
+          onPressed: _at == null ? null : () => Navigator.of(context).pop(_at),
+          child: const Text(Strings.split),
+        ),
+      ],
+    );
+  }
 }

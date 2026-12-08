@@ -642,3 +642,27 @@ Changes and clarifications to [`PRD.md`](PRD.md) that the owner has approved but
 - Speaking is the fastest way to empty one's head, which is what Capture is for. Recognisers mishear names and acronyms the same way every time, so a fix learned once keeps paying off.
 
 **Affects:** new tests AT-147 (fixes made), AT-148 (fixes learned), AT-150 (speaking a capture, on the phone).
+
+---
+
+## E-028: Join and Split on suggestion cards, learned and undoable
+
+- **PRD section:** 8.5 (Capture), 8.6 (Settings)
+- **Type:** Addition
+- **Decided by:** FINUSAM, 2026-12-08 ("'Call mom and ask her about dinner' may split wrongly - need a fix for this", then "Proceed" on the plan that adds Join and Split to the cards)
+- **Status:** Approved, not yet in PRD.md
+
+**Change**
+
+- **"Join with the one above"** on a card makes it one item with the card before it, when Sahai's splitter cut them apart. Pieces on separate lines are never joined: the user separated them.
+- **"Split into two…"** on a card shows its words; the user taps the word the second item starts with.
+- **Sahai learns from both.** A join is kept as a rule for the two pieces' lead words (the first word that isn't filler such as "also I need to"): "call … tell …" stays together from then on. A split after "and", "also", a comma or a full stop is kept as a word that starts a new item; a split anywhere else is kept for those exact words. When a join and a split disagree, the newer one wins.
+- **Undo** on the snackbar takes the rule back. Settings › What Sahai has learned lists them under "How captures are split", where each can be changed, switched off, or deleted with Undo. "Forget what Sahai learned" clears the learned ones and keeps the ones the user changed.
+- They are stored as two new rule kinds in the existing `capture_rules` table, with no place, so the schema doesn't change.
+
+**Reason**
+
+- No set of rules splits every brain dump right ("Call mom and also I need to tell her about dinner" is one item; "Call mom and pay rent" is two). The user's own fixes should stick. M11 replaces the built-in rules with an on-phone language model; these rules stay as the user's corrections on top.
+
+**Affects:** new tests AT-151 (Join), AT-152 (Split).
+

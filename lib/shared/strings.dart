@@ -550,7 +550,8 @@ abstract final class Strings {
   // Smart capture: What Sahai has learned (M9).
   static const smartCaptureSection = 'Smart capture';
   static const learnedTitle = 'What Sahai has learned';
-  static const learnedHint = 'Filing on its own, how sure it is, and its rules';
+  static const learnedHint =
+      'Filing on its own, people, rules, splitting and speech fixes';
   static const autoFile = 'File on its own when sure';
   static const autoFileHint =
       'Only in a domain where at least 9 of its last 10 or more suggestions '
@@ -579,6 +580,79 @@ abstract final class Strings {
   static const ruleWord = 'When the text has';
   static const ruleWordHint = 'A word or name, such as Aslam';
   static const rulePlace = 'Send it to';
+  // M10: Join and Split on cards (E-028).
+  static const moreForCard = 'More';
+  static String moreFor(String title) => 'More for $title';
+  static const joinAbove = 'Join with the one above';
+  static const splitHere = 'Split into two…';
+  static const splitTitle = 'Where does the second item start?';
+  static const splitHint = 'Tap the word the new item starts with.';
+  static const split = 'Split';
+  static const joined = 'Joined into one item';
+  static const splitDone = 'Split into two items';
+  static const splitSection = 'How captures are split';
+  static const noSplitRules =
+      'None yet. Join two suggestions, or split one, and Sahai notes it here.';
+  static String joinRule(String first, String second) =>
+      'Keep "$first …" and "$second …" together';
+  static String splitWordRule(String word) => 'Start a new item at "$word"';
+  static String exactSplitRule(String before, String after) =>
+      'Split "$before | $after"';
+  static const editSplitRule = 'Change the rule';
+  static const joinFirst = 'First item starts with';
+  static const joinSecond = 'Second item starts with';
+  static const splitWord = 'New item starts at';
+  static String useThis(String rule) => 'Use: $rule';
+  static const off = 'Off';
+
+  // M10: People and connections (E-024).
+  static const connectionsSection = 'People and connections';
+  static const noConnections =
+      'None yet. When you file an item that names someone, Sahai notes them '
+      'and where it went.';
+  static const addConnection = 'Add a person';
+  static const connectionName = 'Name';
+  static const connectionNameHint = 'Such as Sameer';
+  static const connectionRelation = 'What they are to you';
+  static const connectionRelationHint = 'Such as father or investor';
+  static const otherNames = 'Other names';
+  static const otherNamesHint = 'Separate with commas, such as Dad, Abba';
+  static const connectionPlaces = 'Their places';
+  static const noConnectionPlaces =
+      'No places yet. Text that names them gives no hint until you add one.';
+  static const addPlace = 'Add a place';
+  static String removePlace(String place) => 'Remove $place';
+  static const placeRemoved = 'Place removed';
+  static const useConnection = 'Use this connection';
+  static const useConnectionHint =
+      'When text names them, their places get more likely';
+  static const editConnection = 'Change name and details';
+  static const deleteConnection = 'Delete this connection';
+  static const connectionDeleted = 'Connection deleted';
+  static String connectionTitle(String name, String? relation) =>
+      relation == null ? name : '$name$separator$relation';
+  static String connectionPlacesLine(List<String> places) =>
+      places.isEmpty ? 'No places' : places.join(', ');
+  static String becauseOf(List<String> names) =>
+      'Because of ${names.join(' and ')}';
+  static const choosePlace = 'Choose a place';
+
+  // M10: Speech fixes (E-025).
+  static const speechFixesSection = 'Speech fixes';
+  static const noSpeechFixes =
+      'None yet. When you correct what the microphone heard, Sahai notes the '
+      'fix here.';
+  static const addSpeechFix = 'Add a speech fix';
+  static const heardLabel = 'When it hears';
+  static const heardHint = 'Such as S I O';
+  static const meantLabel = 'Write';
+  static const meantHint = 'Such as SEO';
+  static String speechFixText(String heard, String meant) =>
+      '"$heard" becomes $meant';
+  static String deleteSpeechFix(String fix) => 'Delete the fix: $fix';
+  static const speechFixDeleted = 'Speech fix deleted';
+  static const editSpeechFix = 'Change the fix';
+
   static const forgetLearning = 'Forget what Sahai learned';
   static const forgetLearningHint =
       'Clears its notes and the rules it learned. Rules you added stay.';
