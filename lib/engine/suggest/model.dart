@@ -170,7 +170,15 @@ enum RuleKind {
   keyword('keyword'),
 
   /// A new place with the pattern as its name is the node instead.
-  alias('alias');
+  alias('alias'),
+
+  /// Two pieces whose lead words are the pattern stay one item (E-028).
+  /// No node: its node id is empty.
+  join('join'),
+
+  /// A new item starts at the pattern's word, or at the exact place it
+  /// names (E-028). No node: its node id is empty.
+  split('split');
 
   const RuleKind(this.dbName);
 
@@ -178,6 +186,10 @@ enum RuleKind {
 
   static RuleKind fromDbName(String value) =>
       values.firstWhere((k) => k.dbName == value);
+
+  /// Whether the rule shapes how a capture is split rather than where an
+  /// item goes.
+  bool get splits => this == join || this == split;
 }
 
 enum RuleSource {
@@ -192,8 +204,9 @@ enum RuleSource {
       values.firstWhere((s) => s.dbName == value);
 }
 
-/// A keyword or alias rule (M9 layer 1). Points at a node by id, so it
-/// still holds after the node is renamed or moved.
+/// A keyword or alias rule (M9 layer 1), pointing at a node by id so it
+/// still holds after the node is renamed or moved; or a join or split rule
+/// for the splitter (E-028), which points at no node.
 class CaptureRule {
   const CaptureRule({
     required this.id,
@@ -202,6 +215,7 @@ class CaptureRule {
     required this.nodeId,
     required this.source,
     this.enabled = true,
+    this.updatedAt = 0,
   });
 
   final String id;
@@ -212,4 +226,8 @@ class CaptureRule {
   final String nodeId;
   final RuleSource source;
   final bool enabled;
+
+  /// UTC milliseconds of the last change, so the newest join or split
+  /// decides when two disagree.
+  final int updatedAt;
 }

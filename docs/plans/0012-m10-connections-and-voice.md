@@ -29,13 +29,14 @@ Everything stays Sahai's own code in plain Dart and Kotlin: no new package, no n
 3. [x] Schema 5 (additions only): `connections`, `connection_places`, `speech_fixes`, with migration tests
 4. [x] `ConnectionActions`, `SpeechFixActions`; Smart capture learns connections when an item is filed, Undo takes them back, Forget clears learned ones
 5. [x] Unit, database and migration tests; decision record 0012
-6. [ ] Checks, PR, CI green, merged
+6. [x] Checks, PR, CI green, merged (#127)
 
 **PR 2: the screens**
 
-7. [ ] What Sahai has learned: "People and connections" (add, edit name, what they are, other names, places; switch off; delete with Undo) and "Speech fixes" (add, edit, switch off, delete with Undo)
-8. [ ] Suggestion card: "Because of Sameer", and the person's places first in the picker
-9. [ ] Widget tests at the largest text size, with TalkBack labels
+7. [x] What Sahai has learned: "People and connections" (add, edit name, what they are, other names, places; switch off; delete with Undo) and "Speech fixes" (add, edit, switch off, delete with Undo)
+8. [x] Suggestion card: "Because of Sameer", and the person's places first in the picker
+8a. [x] Added by the owner's "Proceed" on 2026-12-08: "Join with the one above" and "Split into two…" on the cards, learned as join and split rules with Undo, listed under "How captures are split" (E-028, AT-151, AT-152)
+9. [x] Widget tests at the largest text size, with TalkBack labels
 10. [ ] Checks, PR, CI green, merged
 
 **PR 3: voice, docs, release**

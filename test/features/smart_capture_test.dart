@@ -36,6 +36,14 @@ void main() {
   );
 
   Future<void> tapText(WidgetTester tester, Finder finder) async {
+    // A long list builds lazily: scroll until the row exists, then into view.
+    if (finder.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        finder,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+    }
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
@@ -361,6 +369,12 @@ void main() {
       expect(await suggestOf(app).corrections(), isEmpty);
       // Rules the user added stay.
       expect(await suggestOf(app).rules(), hasLength(2));
+      // The screen is long since M10: back up to the trust rows.
+      await tester.scrollUntilVisible(
+        find.text(Strings.trustLine(0, 0, trusted: false)),
+        -200,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(
         find.text(Strings.trustLine(0, 0, trusted: false)),
         findsOneWidget,

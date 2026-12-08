@@ -44,6 +44,17 @@ class AutoFiled {
   final String label;
 }
 
+/// A join or split the user made on a card, for the snackbar's Undo
+/// (E-028): the rule, and how it was before when it already existed.
+class SplitLesson {
+  const SplitLesson({required this.ruleId, this.before});
+
+  final String ruleId;
+
+  /// The rule as it was, or null when this made it.
+  final ({bool enabled, int updatedAt, String source})? before;
+}
+
 /// The only code that writes Smart capture's corrections and rules (M9,
 /// decision record 0011). Every method is one transaction: the nodes made,
 /// the correction, any rule learned and the log events land together or not
@@ -137,12 +148,193 @@ class SuggestActions {
     return handled;
   }
 
-  /// The pieces of [captureText] still waiting for a decision.
-  static List<String> pendingInputs(String captureText, Set<String> handled) =>
-      [
-        for (final input in splitCapture(captureText))
-          if (!handled.contains(normalize(input))) input,
-      ];
+  /// The pieces of [captureText] still waiting for a decision, split with
+  /// the user's join and split [rules] (E-028).
+  static List<String> pendingInputs(
+    String captureText,
+    Set<String> handled, {
+    List<SplitRule> rules = const [],
+  }) => [
+    for (final p in pendingPieces(captureText, handled, rules: rules))
+      p.piece.text,
+  ];
+
+  /// [pendingInputs] as pieces, each with the piece before it when the user
+  /// can join the two: the splitter cut them apart, and both still wait.
+  static List<({Piece piece, Piece? joinTo})> pendingPieces(
+    String captureText,
+    Set<String> handled, {
+    List<SplitRule> rules = const [],
+  }) {
+    final all = splitPieces(captureText, rules: rules);
+    bool waiting(Piece p) => !handled.contains(normalize(p.text));
+    return [
+      for (var i = 0; i < all.length; i++)
+        if (waiting(all[i]))
+          (
+            piece: all[i],
+            joinTo:
+                i > 0 &&
+                    all[i].joinable &&
+                    waiting(all[i - 1]) &&
+                    all[i].lead != null &&
+                    all[i - 1].lead != null
+                ? all[i - 1]
+                : null,
+          ),
+    ];
+  }
+
+  /// The join and split rules that are on, the newest decision first.
+  static List<SplitRule> splitRulesOf(Iterable<CaptureRule> rules) {
+    final kept = [
+      for (final r in rules)
+        if (r.enabled && r.kind.splits) r,
+    ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return [
+      for (final r in kept)
+        SplitRule(
+          kind: r.kind == RuleKind.join
+              ? SplitRuleKind.join
+              : SplitRuleKind.split,
+          pattern: r.pattern,
+        ),
+    ];
+  }
+
+  Future<List<SplitRule>> _splitRules() async => splitRulesOf(await rules());
+
+  /// "Join with the one above" (E-028): a piece that starts like [piece]
+  /// stays with one that starts like [before], in this capture and the
+  /// next ones. Learned, so Forget clears it; the result is Undo's token.
+  Future<SplitLesson> joinPieces(Piece before, Piece piece) {
+    final first = before.lead;
+    final second = piece.lead;
+    if (first == null || second == null) {
+      throw const ActionRejected(RejectReason.emptyTitle);
+    }
+    return _teachSplit(RuleKind.join, '$first $second');
+  }
+
+  /// "Split here" (E-028): [input] becomes two items, the second starting
+  /// at word [at] of `displayWords(input)`.
+  ///
+  /// Where a joint ("and", "also", a comma or a full stop) stands before
+  /// that word, Sahai learns to start a new item at the word's lead word
+  /// every time; otherwise it learns to cut these exact words there.
+  Future<SplitLesson> splitPiece(String input, int at) async {
+    final words = displayWords(input);
+    if (at < 1 || at >= words.length) {
+      throw const ActionRejected(RejectReason.notFound);
+    }
+    final current = await _splitRules();
+    final lead = leadWord(words.sublist(at).join(' '));
+    if (lead != null) {
+      final general = SplitRule(kind: SplitRuleKind.split, pattern: lead);
+      final now = splitPieces(input, rules: current).length;
+      final after = splitPieces(input, rules: [general, ...current]);
+      // The word rule must make one more cut, and that cut must be here.
+      final target = normalize(words.sublist(at).join(' '))
+          .replaceFirst(RegExp(r'^(?:and|also|then|plus) '), '');
+      if (after.length == now + 1 &&
+          after.skip(1).any((p) => target.startsWith(normalize(p.text)))) {
+        return _teachSplit(RuleKind.split, lead);
+      }
+    }
+    return _teachSplit(RuleKind.split, exactSplitPattern(input, at));
+  }
+
+  /// Undo for [joinPieces] and [splitPiece].
+  Future<void> undoSplitLesson(SplitLesson lesson) => _db.transaction(() async {
+    final before = lesson.before;
+    await (_db.update(
+      _db.captureRules,
+    )..where((r) => r.id.equals(lesson.ruleId))).write(
+      before == null
+          ? CaptureRulesCompanion(
+              isDeleted: const Value(true),
+              updatedAt: Value(utcMillis(_clock)),
+            )
+          : CaptureRulesCompanion(
+              enabled: Value(before.enabled),
+              source: Value(before.source),
+              updatedAt: Value(before.updatedAt),
+            ),
+    );
+  });
+
+  /// Changes a join or split rule's words in What Sahai has learned. It
+  /// becomes the user's own, so Forget keeps it.
+  Future<void> editSplitRule(String id, String pattern) async {
+    final row = await (_db.select(
+      _db.captureRules,
+    )..where((r) => r.id.equals(id))).getSingleOrNull();
+    if (row == null || row.isDeleted) {
+      throw const ActionRejected(RejectReason.notFound);
+    }
+    final kind = RuleKind.fromDbName(row.kind);
+    final words = normalize(pattern).split(' ');
+    final ok = switch (kind) {
+      RuleKind.join => words.length == 2,
+      RuleKind.split => words.length == 1 && words.single.isNotEmpty,
+      _ => false,
+    };
+    if (!ok) throw const ActionRejected(RejectReason.emptyTitle);
+    await _updateRule(
+      id,
+      CaptureRulesCompanion(
+        pattern: Value(words.join(' ')),
+        source: Value(RuleSource.manual.dbName),
+        enabled: const Value(true),
+      ),
+    );
+  }
+
+  Future<SplitLesson> _teachSplit(RuleKind kind, String pattern) =>
+      _db.transaction(() async {
+        final now = utcMillis(_clock);
+        final existing =
+            await (_db.select(_db.captureRules)..where(
+                  (r) =>
+                      r.isDeleted.equals(false) &
+                      r.kind.equals(kind.dbName) &
+                      r.pattern.equals(pattern),
+                ))
+                .getSingleOrNull();
+        if (existing != null) {
+          await (_db.update(
+            _db.captureRules,
+          )..where((r) => r.id.equals(existing.id))).write(
+            CaptureRulesCompanion(
+              enabled: const Value(true),
+              updatedAt: Value(now),
+            ),
+          );
+          return SplitLesson(
+            ruleId: existing.id,
+            before: (
+              enabled: existing.enabled,
+              updatedAt: existing.updatedAt,
+              source: existing.source,
+            ),
+          );
+        }
+        final id = _newId();
+        await _db
+            .into(_db.captureRules)
+            .insert(
+              CaptureRulesCompanion.insert(
+                id: id,
+                kind: kind.dbName,
+                pattern: pattern,
+                nodeId: '',
+                source: RuleSource.learned.dbName,
+                createdAt: now,
+                updatedAt: now,
+              ),
+            );
+        return SplitLesson(ruleId: id);
+      });
 
   /// Files [suggested] at [finalPath] with [finalTitle], making any new
   /// levels top-down and then the item, from [captureId] if given (AT-134).
@@ -396,7 +588,11 @@ class SuggestActions {
     if (row == null || row.isDeleted) return const [];
     final filed = <AutoFiled>[];
     final handled = (await _handled())[captureId] ?? const {};
-    for (final input in pendingInputs(row.body, handled)) {
+    for (final input in pendingInputs(
+      row.body,
+      handled,
+      rules: await _splitRules(),
+    )) {
       final model = await loadModel();
       final suggestion = place(input, model);
       final trust = domainTrust(await corrections());
@@ -734,7 +930,13 @@ class SuggestActions {
     )..where((c) => c.id.equals(captureId))).getSingleOrNull();
     if (row == null || row.isDeleted) return false;
     final handled = {...?(await _handled())[captureId], normalize(input)};
-    if (pendingInputs(row.body, handled).isNotEmpty) return false;
+    if (pendingInputs(
+      row.body,
+      handled,
+      rules: await _splitRules(),
+    ).isNotEmpty) {
+      return false;
+    }
     await (_db.update(
       _db.captures,
     )..where((c) => c.id.equals(captureId))).write(
@@ -833,5 +1035,6 @@ class SuggestActions {
     nodeId: row.nodeId,
     source: RuleSource.fromDbName(row.source),
     enabled: row.enabled,
+    updatedAt: row.updatedAt,
   );
 }

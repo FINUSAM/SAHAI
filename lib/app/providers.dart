@@ -2,13 +2,17 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../actions/capture_actions.dart';
+import '../actions/connection_actions.dart';
 import '../actions/node_actions.dart';
+import '../actions/speech_fix_actions.dart';
 import '../actions/suggest_actions.dart';
 import '../data/app_database.dart';
 import '../data/database.dart';
 import '../data/settings.dart';
 import '../engine/groups.dart';
 import '../engine/settings.dart';
+import '../engine/speech/speech_fixes.dart';
+import '../engine/suggest/connections.dart';
 import '../engine/suggest/learner.dart';
 import '../engine/suggest/model.dart';
 import '../engine/suggest/trust.dart';
@@ -51,6 +55,31 @@ final suggestActionsProvider = Provider<SuggestActions>(
     ref.watch(nodeActionsProvider),
     clock: ref.watch(clockProvider),
   ),
+);
+
+/// People and other names Sahai knows, and their places (M10, E-024).
+final connectionActionsProvider = Provider<ConnectionActions>(
+  (ref) => ConnectionActions(
+    ref.watch(databaseProvider),
+    ref.watch(nodeActionsProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);
+
+final connectionsProvider = StreamProvider<List<Connection>>(
+  (ref) => ref.watch(connectionActionsProvider).watch(),
+);
+
+/// Sahai's own fixes for what speech recognition mishears (M10, E-025).
+final speechFixActionsProvider = Provider<SpeechFixActions>(
+  (ref) => SpeechFixActions(
+    ref.watch(databaseProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);
+
+final speechFixesProvider = StreamProvider<List<SpeechFix>>(
+  (ref) => ref.watch(speechFixActionsProvider).watch(),
 );
 
 /// The user's placement model, rebuilt after every change to the tree, the
