@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:drift/native.dart';
 import 'package:sahai/actions/node_actions.dart';
 import 'package:sahai/app/app_platform.dart';
+import 'package:sahai/app/speech_input.dart';
 import 'package:sahai/data/database.dart';
 import 'package:sahai/notifications/reminders.dart';
 
@@ -25,6 +28,43 @@ String Function() sequentialIds() {
 }
 
 /// Stands in for Android's side of About and Send feedback.
+/// A pretend on-device recogniser (M10, E-026): tests say what it hears.
+class FakeSpeechInput implements SpeechInput {
+  /// Whether the phone has an on-device recogniser.
+  bool isAvailable = false;
+
+  /// Whether the user allows the microphone.
+  bool allowed = true;
+  final hintsGiven = <List<String>>[];
+  var listening = false;
+  final _events = StreamController<SpeechEvent>.broadcast();
+
+  /// Sends [event] as if the recogniser said it.
+  void hear(SpeechEvent event) {
+    if (event is SpeechFinal || event is SpeechFailed) listening = false;
+    _events.add(event);
+  }
+
+  @override
+  Future<bool> available() async => isAvailable;
+
+  @override
+  Future<bool> start({List<String> hints = const []}) async {
+    hintsGiven.add(hints);
+    listening = allowed;
+    return allowed;
+  }
+
+  @override
+  Future<void> stop() async {}
+
+  @override
+  Future<void> cancel() async => listening = false;
+
+  @override
+  Stream<SpeechEvent> get events => _events.stream;
+}
+
 class FakeAppPlatform implements AppPlatform {
   String? installedVersion = '0.7.0';
 
@@ -113,6 +153,7 @@ class TestApp {
   final TestClock clock;
   final reminders = FakeReminders();
   final platform = FakeAppPlatform();
+  final speech = FakeSpeechInput();
 
   /// A pretend size for Settings' Backup section (AT-112); null reads the
   /// real database, which is 0 bytes in memory.

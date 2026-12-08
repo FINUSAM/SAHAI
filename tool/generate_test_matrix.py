@@ -73,6 +73,10 @@ L = {  # id: (levels, note)
 140:("W","Domain picker re-places; New project names a new level"),141:("U, W","A new place named like one there is reused"),
 142:("W","Switch, trust, rules, Forget asks first (E-023)"),143:("W","Saved as a capture; Capture opens with cards (E-020)"),
 144:("U","Event payloads hold ids only (E-023)"),
+145:("U, W","Connection boost; Because of line and person-first pickers (E-024)"),146:("U","Relation words: dad means father (E-024)"),
+147:("U, W","Fixes as whole words and spelled-out letters; snackbar Undo (E-026)"),148:("U, W","Learned on Save from sound-alike swaps; listed and editable (E-026)"),
+149:("U, W","Learned on filing, Undo, Forget; people screen (E-024, E-025)"),150:("W, D","Fake recogniser in tests; on-device recogniser and permission on the phone (E-026)"),
+151:("U, W","Join rule on lead words; snackbar Undo (E-028)"),152:("U, W","Split word or exact split; snackbar Undo (E-028)"),
 }
 ws = openpyxl.load_workbook(src, data_only=True)['Tests']
 rows = [r for r in ws.iter_rows(min_row=2, values_only=True) if r[0]]
@@ -80,7 +84,7 @@ rows = [r for r in ws.iter_rows(min_row=2, values_only=True) if r[0]]
 rows.sort(key=lambda r: (int(r[1][1:]), int(r[0][3:])))
 missing = [r[0] for r in rows if int(r[0][3:]) not in L]
 assert not missing, f'Add levels for {missing} to L'
-names = {"M1":"Foundations","M2":"Core loop","M3":"Set aside","M4":"Recurring items","M5":"Groups and order","M6":"Capture","M7":"Polish and safety","M8":"Release prep","M9":"Smart capture"}
+names = {"M1":"Foundations","M2":"Core loop","M3":"Set aside","M4":"Recurring items","M5":"Groups and order","M6":"Capture","M7":"Polish and safety","M8":"Release prep","M9":"Smart capture","M10":"People, connections and voice"}
 o = []
 o.append("# Acceptance test matrix\n")
 o.append("Maps every acceptance test in [`Sahai_Acceptance_Tests_v1.xlsx`](../tests/Sahai_Acceptance_Tests_v1.xlsx) to the automated test levels that will cover it, plus any check that needs a real device. Generated from the sheet on 2026-10-30. If the sheet changes, this file is updated in the same PR.\n")

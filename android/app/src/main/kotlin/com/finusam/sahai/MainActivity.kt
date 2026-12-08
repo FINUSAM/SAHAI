@@ -13,11 +13,16 @@ import io.flutter.plugin.common.MethodChannel
  * The app's main window. It also answers the small "sahai/app" channel
  * (tech plan, Send feedback): the version for About and the feedback
  * subject, and opening the email app with a draft. Sahai sends nothing
- * itself; the email app sends only when the user taps Send.
+ * itself; the email app sends only when the user taps Send. Speech to text
+ * has its own channels in [SpeechChannel].
  */
 class MainActivity : FlutterActivity() {
+    /** Speech to text for the Capture tab (M10, E-026). */
+    private var speech: SpeechChannel? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        speech = SpeechChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -31,6 +36,20 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        speech?.onPermissionResult(requestCode, grantResults)
+    }
+
+    override fun onDestroy() {
+        speech?.close()
+        super.onDestroy()
     }
 
     private fun versionName(): String? =

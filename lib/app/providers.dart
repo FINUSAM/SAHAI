@@ -20,6 +20,7 @@ import '../engine/tree.dart';
 import '../engine/visibility.dart';
 import '../notifications/reminders.dart';
 import 'app_platform.dart';
+import 'speech_input.dart';
 
 /// The one source of "now". Tests override it with a fake (decision 0004).
 final clockProvider = Provider<Clock>((ref) => const Clock());
@@ -80,6 +81,16 @@ final speechFixActionsProvider = Provider<SpeechFixActions>(
 
 final speechFixesProvider = StreamProvider<List<SpeechFix>>(
   (ref) => ref.watch(speechFixActionsProvider).watch(),
+);
+
+/// The phone's on-device speech recogniser (M10, E-026). Tests override it.
+final speechInputProvider = Provider<SpeechInput>(
+  (ref) => ChannelSpeechInput(),
+);
+
+/// Whether the Capture tab offers the microphone.
+final speechAvailableProvider = FutureProvider<bool>(
+  (ref) => ref.watch(speechInputProvider).available(),
 );
 
 /// The user's placement model, rebuilt after every change to the tree, the
